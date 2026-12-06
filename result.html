@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Твой результат — Your-Identity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav>
+  <a class="logo" href="index.html"><b>◆ Your-Identity</b></a>
+  <a class="link" href="index.html">Главная</a>
+  <a class="link" href="test.html">Тест личности</a>
+  <a class="link" href="coeff.html">Коэффициенты</a>
+</nav>
+
+<main class="wrap" id="content">
+  <div class="type-hero" id="thero">
+    <span class="tag" id="tgroup">тип</span>
+    <div class="type-code" id="tcode">····</div>
+    <div class="type-role" id="trole"></div>
+    <div class="type-group" id="tdesc-short"></div>
+  </div>
+
+  <section class="section" style="padding-top:34px">
+    <h2>Твой баланс по дихотомиям</h2>
+    <div id="dims"></div>
+  </section>
+
+  <section class="section">
+    <h2>Кто ты такой</h2>
+    <p id="tdesc" style="font-size:1.05rem"></p>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="card"><h3>💪 Сильные стороны</h3><ul class="res-list" id="tplus"></ul></div>
+      <div class="card"><h3>⚠️ Слабые стороны</h3><ul class="res-list warn" id="tminus"></ul></div>
+    </div>
+    <div class="card" style="margin-top:18px"><h3>🧭 Советы именно тебе</h3><ul class="res-list tip" id="tadv"></ul></div>
+  </section>
+
+  <section class="section">
+    <h2>Известные персонажи с твоим типом</h2>
+    <p class="note" style="margin-top:0">Типизации персонажей — по версиям сообщества (Personality Database и подобные). Положи картинки в папку images/КОД/ под именами c1.jpg…c5.jpg — они появятся в карточках.</p>
+    <div class="chars" id="chars"></div>
+  </section>
+
+  <section class="section center">
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-ghost" href="coeff.html">Проверить IQ / EQ / SQ / AQ →</a>
+      <button class="btn" onclick="restartTest()">Пройти заново ↻</button>
+    </div>
+    <p class="note">Это развлекательный типаж, а не клиническая диагностика. Люди сложнее, чем 16 букв 😉</p>
+  </section>
+</main>
+<footer class="footer">Your-Identity · результат теста</footer>
+<script src="app.js"></script>
+</body>
+</html>

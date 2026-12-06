@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Коэффициенты IQ · EQ · SQ · AQ — Your-Identity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav>
+  <a class="logo" href="index.html"><b>◆ Your-Identity</b></a>
+  <a class="link" href="index.html">Главная</a>
+  <a class="link" href="test.html">Тест личности</a>
+  <a class="link active" href="coeff.html">Коэффициенты</a>
+</nav>
+
+<main class="wrap">
+
+  <section class="section center" id="intro" style="padding-top:44px">
+    <h1>Четыре <span class="grad">коэффициента</span></h1>
+    <p class="sub">Четыре коротких теста: логика, эмоции, социальность и адаптивность. Каждый — по 8 вопросов, результат от 0 до 100.</p>
+  </section>
+
+  <section class="section" id="cards" style="padding-top:8px">
+    <div class="grid g2">
+      <div class="card" data-test="IQ"><span class="icon">🧠</span><h3>IQ — интеллект</h3><p>Логические задачи: последовательности, аналогии, закономерности. Формат «выбери ответ».</p><button class="btn btn-sm" onclick="startTest('IQ')">Начать IQ-тест</button><p class="note" id="last-IQ"></p></div>
+      <div class="card" data-test="EQ"><span class="icon">❤️</span><h3>EQ — эмоциональный интеллект</h3><p>Насколько ты понимаешь свои и чужие эмоции и умеешь с ними обращаться. Шкала от 1 до 10.</p><button class="btn btn-sm" onclick="startTest('EQ')">Начать EQ-тест</button><p class="note" id="last-EQ"></p></div>
+      <div class="card" data-test="SQ"><span class="icon">🤝</span><h3>SQ — социальный интеллект</h3><p>Комфорт в общении, командной работе и публичности. Шкала от 1 до 10.</p><button class="btn btn-sm" onclick="startTest('SQ')">Начать SQ-тест</button><p class="note" id="last-SQ"></p></div>
+      <div class="card" data-test="AQ"><span class="icon">🌊</span><h3>AQ — адаптивность</h3><p>Как ты переживаешь перемены, кризисы и неопределённость. Шкала от 1 до 10.</p><button class="btn btn-sm" onclick="startTest('AQ')">Начать AQ-тест</button><p class="note" id="last-AQ"></p></div>
+    </div>
+  </section>
+
+  <section class="section hidden" id="quiz">
+    <div class="pmeta"><span id="cq">Вопрос 1 из 8</span><span id="ctitle"></span></div>
+    <div class="progress"><i id="cbar"></i></div>
+    <div class="card q-card">
+      <div class="q-text" id="cqtext"></div>
+      <div id="cbody"></div>
+      <div class="q-actions">
+        <button class="btn btn-ghost btn-sm" id="cprev">← Назад</button>
+        <button class="btn btn-sm" id="cnext">Дальше →</button>
+      </div>
+    </div>
+    <p class="note center" id="chint"></p>
+  </section>
+
+  <section class="section hidden center" id="cresult">
+    <h2 id="cr-title"></h2>
+    <div class="ring">
+      <svg width="190" height="190">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7c6cf5"/><stop offset="1" stop-color="#38d6c4"/>
+        </linearGradient></defs>
+        <circle class="bgc" cx="95" cy="95" r="54"></circle>
+        <circle class="fgc" id="ring-fg" cx="95" cy="95" r="54"></circle>
+      </svg>
+      <div class="num" id="cnum">0</div>
+    </div>
+    <p id="cr-text" class="sub" style="margin:18px auto 0"></p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <button class="btn btn-ghost btn-sm" onclick="backToCards()">← К списку тестов</button>
+    </div>
+  </section>
+
+</main>
+<footer class="footer">Your-Identity · коэффициенты — развлекательная самооценка, не психологическая диагностика</footer>
+<script src="coeff.js"></script>
+</body>
+</html>
