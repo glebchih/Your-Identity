@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,6 +22,8 @@
   <a class="link" href="test.html">Тест личности</a>
   <a class="link" href="types.html">Типы</a>
   <a class="link" href="coeff.html">Коэффициенты</a>
+  <a class="link" href="ai.html">ИИ-ассистент</a>
+  <button class="sfx-btn" id="sfxbtn" title="Звук вкл/выкл">🔊</button>
 </nav>
 
 <main class="wrap">
@@ -76,5 +79,12 @@
 
 </main>
 <footer class="footer">Your-Identity · учебный проект по информатике · модель MBTI используется в развлекательных целях</footer>
+<script src="sfx.js"></script>
+<script src="pwa.js"></script>
+<script>
+  var sb = document.getElementById("sfxbtn");
+  if(sb && window.SFX) sb.textContent = SFX.muted() ? "\uD83D\uDD07" : "\uD83D\uDD0A";
+  if(sb) sb.addEventListener("click", function(){ sb.textContent = SFX.toggle() ? "\uD83D\uDD0A" : "\uD83D\uDD07"; });
+</script>
 </body>
 </html>

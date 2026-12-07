@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИИ-ассистент — Your-Identity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav>
+  <a class="logo" href="index.html"><b><img class="nav-av" src="logo-round.png" alt=""> Your-Identity</b></a>
+  <a class="link" href="index.html">Главная</a>
+  <a class="link" href="test.html">Тест личности</a>
+  <a class="link" href="types.html">Типы</a>
+  <a class="link" href="coeff.html">Коэффициенты</a>
+  <a class="link active" href="ai.html">ИИ-ассистент</a>
+  <button class="sfx-btn" id="sfxbtn" title="Звук вкл/выкл">🔊</button>
+</nav>
+
+<main class="wrap" style="max-width:760px">
+  <section class="section" style="padding-top:34px">
+    <h1>ИИ-ассистент 🤖</h1>
+    <p class="sub">Спроси что угодно: про типы, дихотомии, коэффициенты и публикацию сайта. Без интернета работает офлайн-база знаний, а с API-ключом — внешняя нейросеть.</p>
+  </section>
+
+  <section class="section">
+    <div class="card chat-card">
+      <div class="chat" id="aichat">
+        <div class="msg bot">Привет! Я ассистент Your-Identity 🤖 Спроси про типы, коэффициенты или как опубликовать сайт.</div>
+      </div>
+      <form id="aiform" class="chat-input">
+        <input id="aiinput" type="text" placeholder="Задай вопрос…" autocomplete="off">
+        <button class="btn btn-sm" type="submit">Спросить →</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <details class="keypanel card">
+      <summary>⚙️ Подключить внешнюю нейросеть (по желанию)</summary>
+      <p class="note">Ключ хранится только в твоём браузере (localStorage) и используется лишь для твоих запросов. Без ключа ассистент работает на офлайн-базе.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <select id="aiprovider" class="inp-sel">
+          <option value="yandex">YandexGPT</option>
+          <option value="openai">OpenAI</option>
+        </select>
+        <input id="aikey" type="password" placeholder="API-ключ (Api-Key / sk-…)" style="flex:1;min-width:200px">
+        <button class="btn btn-sm" id="aisave" type="button">Сохранить ключ</button>
+      </div>
+    </details>
+  </section>
+</main>
+<footer>Твой тип — это карта, а не клетка ✦</footer>
+<script src="sfx.js"></script>
+<script src="pwa.js"></script>
+<script src="ai.js"></script>
+<script>
+  var sb = document.getElementById("sfxbtn");
+  if(sb && window.SFX) sb.textContent = SFX.muted() ? "\uD83D\uDD07" : "\uD83D\uDD0A";
+  if(sb) sb.addEventListener("click", function(){ sb.textContent = SFX.toggle() ? "\uD83D\uDD0A" : "\uD83D\uDD07"; });
+</script>
+</body>
+</html>

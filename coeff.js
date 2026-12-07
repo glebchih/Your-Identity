@@ -116,6 +116,7 @@ function showCQ(){
   } else {
     hint.textContent = 'Шкала: 1 — «совсем не про меня», 10 — «точно про меня»';
     const v = answers[idx] !== undefined ? answers[idx] : 5;
+    answers[idx] = v; /* шкала считается отвеченной по умолчанию */
     body.innerHTML = '<div class="scale"><div class="scale-val" id="cval">'+v+'</div>' +
       '<input type="range" id="crange" min="1" max="10" step="1" value="'+v+'">' +
       '<div class="scale-marks" style="margin-top:10px"><span>1</span><span>10</span></div></div>';
@@ -138,6 +139,7 @@ function showCQ(){
 
 function pickMc(i){
   answers[idx] = i;
+  if(window.SFX) SFX.pick();
   document.querySelectorAll('.opt').forEach((el,j)=>el.classList.toggle('sel', j===i));
   document.getElementById('cnext').disabled = false;
 }
@@ -145,11 +147,13 @@ function pickMc(i){
 document.addEventListener('DOMContentLoaded', ()=>{
   document.getElementById('cnext').addEventListener('click', ()=>{
     if(answers[idx] === undefined) return;
+    if(window.SFX) SFX.next();
     if(idx < TESTS[test].questions.length-1){ idx++; showCQ(); }
     else finishC();
   });
   document.getElementById('cprev').addEventListener('click', ()=>{
     if(idx === 0) return;
+    if(window.SFX) SFX.next();
     idx--; showCQ();
   });
   const h = loadHistory();

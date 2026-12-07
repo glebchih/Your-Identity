@@ -173,10 +173,21 @@ function initTest(){
     const v = +e.target.value;
     document.getElementById('sval').textContent = v;
     e.target.style.setProperty('--fill', ((v-1)/9*100)+'%');
+    if(window.SFX) SFX.tick();
   });
   document.getElementById('next').addEventListener('click', nextQ);
   document.getElementById('prev').addEventListener('click', prevQ);
   if(current === undefined) current = 0;
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){
+      const b = document.getElementById('next');
+      if(b && !b.disabled) b.click();
+    }
+    if(/^[0-9]$/.test(e.key)){
+      const s = document.getElementById('slider');
+      if(s){ s.value = e.key === '0' ? 10 : +e.key; s.dispatchEvent(new Event('input')); }
+    }
+  });
   // возобновление
   let firstUnanswered = QUESTIONS.findIndex((_, i)=>answers[i]===undefined);
   if(firstUnanswered > 0){
@@ -201,12 +212,15 @@ function showQuestion(){
   document.getElementById('next').textContent = current === QUESTIONS.length-1 ? 'Показать результат ✦' : 'Дальше →';
   const card = document.getElementById('qcard');
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  updatePredict();
 }
 
 function nextQ(){
   const v = +document.getElementById('slider').value;
   answers[current] = v;
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(answers));
+  if(window.SFX) SFX.next();
+  applyTint();
   if(current < QUESTIONS.length-1){
     current++;
     showQuestion();
@@ -217,6 +231,7 @@ function nextQ(){
 
 function prevQ(){
   if(current === 0) return;
+  if(window.SFX) SFX.next();
   current--;
   showQuestion();
 }
@@ -318,6 +333,100 @@ function renderResult(){
     div.insertAdjacentHTML('beforeend', meta);
     charsEl.appendChild(div);
   });
+
+  renderExtras(r);
+  if(window.SFX) SFX.fanfare();
+}
+
+
+/* ---------- ФИЧИ: совместимость, пограничный тип ---------- */
+const DUALS = {
+  INTJ:'ENFP', ENFP:'INTJ', INTP:'ENTJ', ENTJ:'INTP',
+  INFJ:'ENTP', ENTP:'INFJ', INFP:'ENFJ', ENFJ:'INFP',
+  ISTJ:'ESFP', ESFP:'ISTJ', ISFJ:'ESTP', ESTP:'ISFJ',
+  ESTJ:'ISFP', ISFP:'ESTJ', ESFJ:'ISTP', ISTP:'ESFJ'
+};
+
+function oppositeCode(code){
+  const m = {E:'I', I:'E', S:'N', N:'S', T:'F', F:'T', J:'P', P:'J'};
+  return code.split('').map(c=>m[c]||c).join('');
+}
+
+/* живое предсказание типа по ходу теста */
+function updatePredict(){
+  const el = document.getElementById('predict');
+  if(!el) return;
+  const answered = QUESTIONS.reduce((n,_,i)=> n + (answers[i]!==undefined ? 1 : 0), 0);
+  if(current < 5 || answered === 0){ el.style.display = 'none'; return; }
+  try{
+    const r = computeType();
+    const t = TYPES[r.code];
+    el.style.display = '';
+    el.innerHTML = '🔮 Пока похоже на: <b>' + r.code + (t ? ' — ' + t.name : '') + '</b>';
+  }catch(e){ el.style.display = 'none'; }
+}
+
+/* перекраска фона под ведущую дихотомию */
+const TINT_COLORS = {
+  EI:['#f2a65a','#7c6cf5'],
+  SN:['#4ecdc4','#e8739a'],
+  TF:['#54c47c','#e8739a'],
+  JP:['#7c6cf5','#f2a65a']
+};
+function applyTint(){
+  try{
+    const s = computeType().s;
+    let best = null, bestDiff = 0;
+    for(const d of ['EI','SN','TF','JP']){
+      const a = s[d][d[0]], b = s[d][d[1]];
+      const diff = Math.abs(a-b);
+      if(diff > bestDiff){ bestDiff = diff; best = {d, side: a>=b ? 0 : 1}; }
+    }
+    if(!best) return;
+    const col = TINT_COLORS[best.d][best.side];
+    const alpha = Math.min(0.18, bestDiff/40*0.18);
+    const hex = Math.round(alpha*255).toString(16).padStart(2,'0');
+    document.body.style.backgroundImage =
+      'radial-gradient(1000px 520px at 80% -12%, ' + col + hex + ' 0%, transparent 62%), ' +
+      'radial-gradient(900px 500px at -10% 110%, ' + col + hex + ' 0%, transparent 58%)';
+  }catch(e){}
+}
+
+/* блоки результата: пограничный тип + совместимость */
+function renderExtras(r){
+  const el = document.getElementById('extras');
+  if(!el) return;
+  let html = '';
+  const dims = [['EI','экстраверсия — интроверсия'],['SN','сенсорика — интуиция'],['TF','мышление — чувство'],['JP','суждение — восприятие']];
+  dims.forEach(([k, label])=>{
+    const a = r.s[k][k[0]], b = r.s[k][k[1]], sum = a+b;
+    if(!sum) return;
+    const pa = Math.round(100*a/sum), pb = 100-pa;
+    const lead = r.code.includes(k[0]) ? pa : pb;
+    if(lead <= 55){
+      const curLetter = r.code.includes(k[0]) ? k[0] : k[1];
+      const other = curLetter === k[0] ? k[1] : k[0];
+      const alt = r.code.replace(curLetter, other);
+      const at = TYPES[alt];
+      html += '<div class="card edge-card" style="margin-top:16px;padding:20px 24px">' +
+        '<h3 style="margin:0 0 6px">⚖️ Пограничная дихотомия: ' + label + '</h3>' +
+        '<p class="sub" style="margin:0">Перевес всего ' + lead + '% — ты почти на 50/50, а это значит, что тип может меняться от настроения. ' +
+        'Близкий альтернативный тип: <b style="color:var(--tc)">' + alt + (at ? ' — ' + at.name : '') + '</b>. Прочитай оба описания — почувствуй, какое резонирует больше.</p></div>';
+    }
+  });
+  const dual = DUALS[r.code];
+  const opp = oppositeCode(r.code);
+  const dt = TYPES[dual], ot = TYPES[opp];
+  if(dual && dt && ot){
+    html += '<div class="card match-card" style="margin-top:16px;padding:20px 24px">' +
+      '<h3 style="margin:0 0 6px">💞 Совместимость</h3>' +
+      '<p style="margin:8px 0"><b style="color:var(--tc)">Дуальная пара — ' + dual + ' «' + dt.name + '»</b>. ' +
+      'По соционике это самый лёгкий партнёр по взаимопониманию: вы одинаково сильны там, где другой подхватывает. Учиться у дуала проще всего.</p>' +
+      '<p style="margin:8px 0"><b style="color:var(--tc)">Полная противоположность — ' + opp + ' «' + ot.name + '»</b>. ' +
+      'Все четыре дихотомии развёрнуты: максимум различий, отсюда и трения, и интерес. С таким человеком спорить увлекательно, а расти — быстро.</p>' +
+      '<p class="sub" style="margin:8px 0 0">Это развлекательная модель, а не наука о судьбе 😉</p></div>';
+  }
+  el.innerHTML = html;
 }
 
 /* ---------- ЗАПУСК ПО СТРАНИЦЕ ----------

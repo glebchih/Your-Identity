@@ -1,0 +1,14 @@
+{
+  "name": "Your-Identity — тест личности",
+  "short_name": "Your-Identity",
+  "description": "Интерактивный тест личности MBTI: 16 типов, коэффициенты IQ/EQ/SQ/AQ и ИИ-ассистент",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "icons": [
+    {"src": "logo-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "logo-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
