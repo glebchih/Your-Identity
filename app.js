@@ -319,3 +319,15 @@ function renderResult(){
     charsEl.appendChild(div);
   });
 }
+
+/* ---------- ЗАПУСК ПО СТРАНИЦЕ ----------
+   Скрипт подключён в конце body, поэтому DOM уже готов.
+   Определяем страницу по наличию её ключевых элементов и запускаем нужный код. */
+(function boot(){
+  try{
+    if(document.getElementById('qcard') && typeof initTest === 'function'){ initTest(); return; }
+    if(document.getElementById('thero') && typeof renderResult === 'function'){ renderResult(); return; }
+  }catch(e){
+    console.error('Ошибка запуска Your-Identity:', e);
+  }
+})();

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Все 16 типов личности — Your-Identity</title>
+<meta name="description" content="Каталог всех 16 типов личности MBTI: описание, сильные и слабые стороны, советы. У каждого типа — свой цвет.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav>
+  <a class="logo" href="index.html"><b><img class="nav-av" src="logo-round.png" alt=""> Your-Identity</b></a>
+  <a class="link" href="index.html">Главная</a>
+  <a class="link" href="test.html">Тест личности</a>
+  <a class="link active" href="types.html">Типы</a>
+  <a class="link" href="coeff.html">Коэффициенты</a>
+</nav>
+
+<main class="wrap">
+  <section class="section center" style="padding-top:44px">
+    <h1>Все <span class="grad">16 типов</span> личности</h1>
+    <p class="sub">Каталог по модели MBTI: четыре группы, у каждой карточки — свой цвет. Пройди тест, чтобы узнать свой, или просто почитай про каждый.</p>
+    <a class="btn" href="test.html" style="margin-top:8px">Пройти тест и найти себя →</a>
+  </section>
+
+  <div id="types-root"></div>
+</main>
+<footer class="footer">Your-Identity · каталог типов</footer>
+<script src="app.js"></script>
+<script>
+(function(){
+  const groups = {
+    'Аналитики': 'Рационалы-стратеги: мыслят системами и концепциями, ценят компетентность, логику и независимость.',
+    'Дипломаты': 'Идеалисты и эмпаты: живут ценностями и смыслами, видят потенциал в людях и идеях.',
+    'Хранители': 'Опора порядка: надёжность, план, традиции и ответственность за тех, кто рядом.',
+    'Искатели': 'Прагматики момента: действие, гибкость, живой опыт — чинить, играть, рисковать и вдохновлять.'
+  };
+  const order = ['Аналитики', 'Дипломаты', 'Хранители', 'Искатели'];
+  const root = document.getElementById('types-root');
+  order.forEach(g => {
+    const codes = Object.keys(TYPES).filter(k => TYPES[k].group === g);
+    if(!codes.length) return;
+    let html = '<section class="section group-block">' +
+      '<h2 class="group-h"><i style="background:' + TYPES[codes[0]].color + '"></i>' + g + '</h2>' +
+      '<p class="note">' + groups[g] + '</p>' +
+      '<div class="grid g2" style="margin-top:22px">';
+    html += codes.map(k => {
+      const t = TYPES[k];
+      return '<div class="card type-card" style="--tc:' + t.color + '">' +
+        '<div class="code">' + k + '</div>' +
+        '<div class="role">' + t.name + ' · ' + t.role + '</div>' +
+        '<p class="tdesc">' + t.desc + '</p>' +
+        '<div class="tp-h">💪 Сильные стороны</div>' +
+        '<ul class="tp-list">' + t.plus.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+        '<div class="tp-h">🧭 Советы типа</div>' +
+        '<ul class="tp-list">' + t.advice.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+        '</div>';
+    }).join('');
+    html += '</div></section>';
+    root.insertAdjacentHTML('beforeend', html);
+  });
+})();
+</script>
+</body>
+</html>
