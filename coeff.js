@@ -1,205 +1,71 @@
-/* ===== Your-Identity — тесты коэффициентов IQ / EQ / SQ / AQ ===== */
-"use strict";
-
-const TESTS = {
-IQ:{title:'IQ — логика', kind:'mc', color:'#7c6cf5', questions:[
-  {q:'Продолжи последовательность: 2, 3, 5, 9, 17, ?', opts:['34','33','31','26'], a:1},
-  {q:'Продолжи последовательность: 1, 4, 9, 16, 25, ?', opts:['30','35','36','49'], a:2},
-  {q:'Продолжи последовательность: 4, 9, 25, 49, ?', opts:['64','81','121','144'], a:2},
-  {q:'Какое число здесь лишнее?', opts:['27','64','100','125'], a:2},
-  {q:'Продолжи последовательность: 2, 3, 5, 7, 11, ?', opts:['12','13','14','15'], a:1},
-  {q:'Продолжи буквенный ряд: О, Д, Т, Ч, П, Ш, ?', opts:['С','В','Д','Н'], a:0},
-  {q:'Продолжи буквенный ряд: А, Г, Ё, И, Л, ?', opts:['Н','О','П','М'], a:1},
-  {q:'Все розы — цветы. Некоторые цветы быстро увядают. Следует ли отсюда, что некоторые розы быстро увядают?', opts:['Да, следует','Нет, не следует','Да, если розы садовые','Да, но только летом'], a:1},
-  {q:'У Пети конфет на 6 больше, чем у Маши, а у Маши их вдвое меньше, чем у Пети. Сколько конфет у Пети?', opts:['6','9','12','18'], a:2},
-  {q:'Куб со стороной 4 см покрасили снаружи и разрезали на кубики 1×1×1. Сколько кубиков не имеют окрашенных граней?', opts:['4','8','16','24'], a:1},
-  {q:'Сколько раз за сутки часовая и минутная стрелки совпадают?', opts:['12','22','24','11'], a:1},
-  {q:'Килограмм относится к грамму, как километр к…', opts:['сантиметру','метру','миллиметру','дециметру'], a:1},
-  {q:'В комнате четыре угла, в каждом сидит по кошке, напротив каждой кошки — ровно три кошки. Сколько всего кошек в комнате?', opts:['4','8','12','16'], a:0},
-  {q:'Некоторые менеджеры — программисты. Все программисты знают Python. Следует ли отсюда, что некоторые менеджеры знают Python?', opts:['Да, следует','Нет, не следует','Только если менеджеры учили Python','Из условия неясно'], a:0}
-]},
-EQ:{title:'EQ — эмоции', kind:'scale', color:'#e8739a', questions:[
-  'Я замечаю, что чувствует собеседник, ещё до того, как он скажет об этом.',
-  'Когда друг расстроен, я умею выслушать, не пытаясь сразу «починить» его.',
-  'Я могу назвать свои эмоции словами и понимаю, откуда они взялись.',
-  'Критика сначала задевает меня, но я быстро перехожу к её сути.',
-  'В ссоре я пытаюсь понять позицию другого, даже если не согласен с ней.',
-  'Я умею сдерживаться, когда злюсь, и не говорю лишнего.',
-  'Мне легко почувствовать атмосферу компании и подстроиться под неё.',
-  'Я не считаю свои эмоции слабостью и не прячу их постоянно.',
-  'Я замечаю у себя раздражение раньше, чем успеваю сорваться.',
-  'После резкого разговора я жду, пока эмоции остынут, прежде чем отвечать.',
-  'Я умею отделять плохой день от мысли «я плохой».',
-  'Когда критикую, я выбираю слова так, чтобы не задеть напрасно.',
-  'Я замечаю, когда моё настроение начинает влиять на окружающих.',
-  'Мне несложно признать ошибку и извиниться первым.'
-]},
-SQ:{title:'SQ — социальность', kind:'scale', color:'#4ecdc4', questions:[
-  'Мне легко заводить разговор с незнакомыми людьми.',
-  'В компании я обычно взаимодействую с людьми, а не сижу в углу с телефоном.',
-  'Я поддерживаю отношения со многими людьми и слежу за их жизнью.',
-  'Меня часто просят организовать встречу или мероприятие.',
-  'Мне комфортно выступать перед аудиторией.',
-  'Я легко нахожу общий язык с людьми очень разных типов.',
-  'В командной работе я часто беру на себя коммуникацию.',
-  'У меня есть несколько близких людей, с которыми я регулярно общаюсь.',
-  'Я часто знакомлю людей друг с другом и знаю, кому с кем будет интересно.',
-  'Я помню дни рождения и важные мелочи о близких.',
-  'В паузе в разговоре я обычно беру слово первым.',
-  'Я умею вести переговоры и находить компромисс, когда стороны упёрлись.',
-  'Я отвечаю на сообщения быстро и не пропадаю из переписки надолго.',
-  'Мне легко попросить о помощи и не чувствовать себя неловко.'
-]},
-AQ:{title:'AQ — адаптивность', kind:'scale', color:'#f2a65a', questions:[
-  'Резкие изменения планов не выбивают меня из колеи.',
-  'Я быстро осваиваюсь в новых местах и обстановках.',
-  'Неудача для меня — сигнал попробовать иначе, а не повод остановиться.',
-  'Я спокойно отношусь к неопределённости и неспешности решений.',
-  'Мне легко учиться новому, даже если поначалу получается плохо.',
-  'В кризисной ситуации я сохраняю ясную голову.',
-  'Я быстро привыкаю к новым правилам и условиям.',
-  'Перемены для меня — скорее возможность, чем угроза.',
-  'Переезд или смена обстановки даются мне легче, чем большинству.',
-  'Я меняю своё мнение под весом новых фактов, даже если это неприятно.',
-  'Когда привычный способ не работает, я быстро нахожу обходной путь.',
-  'Неопределённые планы на завтра меня скорее подстёгивают, чем пугают.',
-  'Я спокойно отношусь к тому, что техника и правила вокруг меня меняются.',
-  'После серьёзного провала я возвращаюсь к делам в течение пары дней.'
-]}
+/* Коэффициенты: IQ (вопросы с вариантами), EQ/SQ/AQ (шкалы 1–10, ответ по умолчанию 5) */
+'use strict';
+const IQ_QS=[
+ {q:'Что не так в последовательности: 2, 3, 5, 9, 17, 33?',o:['Ошибка в 9','Все верно — разность удваивается начиная с 2','Должно быть 31 вместо 33','Последовательность не продолжаема'],a:1,e:'Разности: 1,2,4,8,16 — удваиваются, значит 9+16=25? Нет: 9+8=17, 17+16=33. Всё верно — ловушка в формулировке вопроса, а не в числах.'},
+ {q:'Часы показывают 3:15. Какой угол между стрелками?',o:['0°','7,5°','15°','30°'],a:1,e:'Часовая прошла 3ч15м = 97,5°, минутная = 90°. Разница 7,5°.'},
+ {q:'Если все A — это B, а некоторые B — это C, то обязательно ли некоторые A — это C?',o:['Да','Нет','Только если A = B','Недостаточно данных, но обычно да'],a:1,e:'«Некоторые B — это C» может не касаться множества A вовсе.'},
+ {q:'У фермера 17 овец. Все, кроме 9, убежали. Сколько осталось?',o:['8','9','17','0'],a:1,e:'«Все, кроме 9» — значит 9 никуда не делись.'},
+ {q:'Что тяжелее: килограмм железа на Луне или килограмм пуха на Земле?',o:['Железо','Пух','Одинаково по массе','Нельзя сравнить'],a:2,e:'Масса равна 1 кг в обоих случаях — сравниваем массу, а не вес.'},
+ {q:'Продолжите: 1, 11, 21, 1211, 111221, ?',o:['312211','122112','112211','221121'],a:0,e:'«Посмотри и скажи»: одна 1, две 1, одна 2 и две 1… далее три 1, две 2, одна 1 = 312211.'},
+ {q:'Сколько раз за сутки часовая и минутная стрелки совпадают?',o:['22','23','24','25'],a:0,e:'Стрелки совпадают каждые 12/11 часа: за 24 часа это происходит 22 раза.'},
+ {q:'В корзине 5 красных и 4 синих шара. Сколько нужно достать не глядя, чтобы гарантированно получить пару одного цвета?',o:['3','5','6','9'],a:0,e:'Три вытяжки гарантированно дадут два шара одного из двух цветов (принцип Дирихле).'},
+];
+const SCALE_SETS={
+ EQ:{title:'EQ — эмоциональный интеллект',qs:[
+  'Я замечаю, что чувствую, ещё до того, как эмоция разгорается.','Мне легко понять, что чувствует собеседник, по тону и мимике.',
+  'Я умею успокаивать себя без чужой помощи.','Я замечаю, когда моё настроение влияет на мои решения.',
+  'Меня искренне интересуют переживания других людей.','Я умею говорить о сложных чувствах прямо и спокойно.',
+  'Критика не выбивает меня из колеи надолго.','Я поддерживаю людей так, как им нужно, а не как удобно мне.'],rev:[7]},
+ SQ:{title:'SQ — системное мышление',qs:[
+  'Мне интересно, как устроены механизмы и системы вокруг.','Я легко замечаю закономерности в числах и датах.',
+  'Собирая что-то, я сначала изучаю схему или инструкцию.','Меня увлекают классификации и структуры.',
+  'Я замечаю мелкие отклонения в системах, которые знаю.','Мне проще думать схемами и графиками, чем словами.',
+  'Я легко разбираюсь в новых правилах и механиках.','Если система не работает, мне важно найти точную причину.'],rev:[]},
+ AQ:{title:'AQ — черты аутичного спектра',qs:[
+  'Мне проще заниматься делами в одиночку, чем в компании.','В шумных местах я быстро устаю.',
+  'Я замечаю детали, которые другие пропускают.','Маленькие изменения в привычках меня напрягают.',
+  'Мне трудно улавливать намёки без прямых слов.','Я могу долго говорить о теме, которая меня увлекла.',
+  'Мелочи вроде ярлыков и бирок меня отвлекают.','Социальные правила кажутся мне странными и непоследовательными.'],rev:[]},
 };
+const CO_KEY='yi_coeffs';
 
-const TIER_TEXT = {
-IQ:[['До 40','Логика отдыхает — но это легко исправить: головоломки, задачи и судоку тренируют её как спортзал мышцы.'],
-    ['40–70','Средний уровень: базовые закономерности ты видишь, а вот нестандартные задачи иногда подлавливают.'],
-    ['70–100','Сильный результат: ты быстро улавливаешь закономерности и не даёшь себя запутать.']],
-EQ:[['До 40','Эмоции пока не самый твой язык — и это нормально. Начни с малого: замечай и называй свои чувства.'],
-    ['40–70','Ты чувствуешь настроение людей, но иногда эмоции захватывают раньше, чем ты успеваешь их разобрать.'],
-    ['70–100','Высокий EQ: ты тонко считываешь чувства — свои и чужие. Это суперсила, только не забывай про свои границы.']],
-SQ:[['До 40','Тебе комфортнее в узком кругу или наедине с собой. Это не минус — просто твоя энергия экономится иначе.'],
-    ['40–70','Ты социальный гибкий: в компании дружелюбен, но без людей тоже спокойно.'],
-    ['70–100','Социальная батарейка: общение тебя заряжает, а люди тянутся к тебе. Только следи за перегрузками.']],
-AQ:[['До 40','Перемены и неопределённость даются тяжело. Маленькие регулярные «выходы из зоны комфорта» сильно помогают.'],
-    ['40–70','Ты адаптируешься нормально, но сильные резкие изменения требуют времени на раскачку.'],
-    ['70–100','Высокая адаптивность: кризисы не ломают тебя, а условия меняются быстрее, чем ты успеваешь заскучать.']]
-};
-
-const KEY = 'yi_coeffs';
-let test = null, idx = 0, answers = [], chosen = null;
-
-function loadHistory(){
-  try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }
-  catch(e){ return {}; }
-}
-
-function startTest(name){
-  test = name; idx = 0; answers = []; chosen = null;
-  document.getElementById('cards').classList.add('hidden');
-  document.getElementById('intro').classList.add('hidden');
-  document.getElementById('cresult').classList.add('hidden');
-  document.getElementById('quiz').classList.remove('hidden');
-  document.getElementById('ctitle').textContent = TESTS[name].title;
-  showCQ();
-}
-
-function showCQ(){
-  const t = TESTS[test];
-  const item = t.questions[idx];
-  document.getElementById('cq').textContent = 'Вопрос ' + (idx+1) + ' из ' + t.questions.length;
-  document.getElementById('cbar').style.width = (idx/t.questions.length*100)+'%';
-  document.getElementById('cqtext').textContent = t.kind === 'mc' ? item.q : item;
-  const body = document.getElementById('cbody');
-  const hint = document.getElementById('chint');
-  if(t.kind === 'mc'){
-    hint.textContent = 'Выбери один вариант';
-    body.innerHTML = '<div class="opts">' + item.opts.map((o,i)=>
-      '<button class="opt' + (answers[idx]===i?' sel':'') + '" onclick="pickMc('+i+')">'+o+'</button>').join('') + '</div>';
-  } else {
-    hint.textContent = 'Шкала: 1 — «совсем не про меня», 10 — «точно про меня»';
-    const v = answers[idx] !== undefined ? answers[idx] : 5;
-    answers[idx] = v; /* шкала считается отвеченной по умолчанию */
-    body.innerHTML = '<div class="scale"><div class="scale-val" id="cval">'+v+'</div>' +
-      '<input type="range" id="crange" min="1" max="10" step="1" value="'+v+'">' +
-      '<div class="scale-marks" style="margin-top:10px"><span>1</span><span>10</span></div></div>';
-    const r = document.getElementById('crange');
-    r.style.setProperty('--fill', ((v-1)/9*100)+'%');
-    r.addEventListener('input', e=>{
-      const val = +e.target.value;
-      document.getElementById('cval').textContent = val;
-      e.target.style.setProperty('--fill', ((val-1)/9*100)+'%');
-      answers[idx] = val;
-    });
-  }
-  document.getElementById('cprev').disabled = idx === 0;
-  const btn = document.getElementById('cnext');
-  btn.disabled = answers[idx] === undefined;
-  btn.textContent = idx === t.questions.length-1 ? 'Показать результат ✦' : 'Дальше →';
-  const card = document.querySelector('#quiz .q-card');
-  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-}
-
-function pickMc(i){
-  answers[idx] = i;
-  if(window.SFX) SFX.pick();
-  document.querySelectorAll('.opt').forEach((el,j)=>el.classList.toggle('sel', j===i));
-  document.getElementById('cnext').disabled = false;
-}
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.getElementById('cnext').addEventListener('click', ()=>{
-    if(answers[idx] === undefined) return;
-    if(window.SFX) SFX.next();
-    if(idx < TESTS[test].questions.length-1){ idx++; showCQ(); }
-    else finishC();
-  });
-  document.getElementById('cprev').addEventListener('click', ()=>{
-    if(idx === 0) return;
-    if(window.SFX) SFX.next();
-    idx--; showCQ();
-  });
-  const h = loadHistory();
-  Object.keys(TIER_TEXT).forEach(k=>{
-    if(h[k] !== undefined){
-      const el = document.getElementById('last-'+k);
-      if(el) el.textContent = 'Последний результат: ' + h[k] + '/100';
+function initCoeff(){
+  const wrap=document.getElementById('coeffApp'); if(!wrap) return;
+  let stage=0; // 0..7 IQ, 8..15 EQ, 16..23 SQ, 24..31 AQ
+  const state={iq:0,iqOk:0,iqWrong:[],eq:Array(8).fill(5),sq:Array(8).fill(5),aq:Array(8).fill(5)};
+  const saved=JSON.parse(localStorage.getItem(CO_KEY)||'null');
+  if(saved) state.saved=saved;
+  const qwrap=document.getElementById('qwrap');
+  function render(){
+    if(stage<IQ_QS.length){
+      const it=IQ_QS[stage];
+      qwrap.innerHTML=`<div class="qnum">IQ · вопрос ${stage+1} из 8</div><div class="qtext">${it.q}</div><div class="answers" id="opts"></div>`;
+      const box=qwrap.querySelector('#opts');
+      it.o.forEach((o,i)=>{const b=document.createElement('button');b.className='ans';b.textContent=o;b.onclick=()=>{if(i===it.a)state.iqOk++;else state.iqWrong.push({q:it.q,e:it.e});stage++;render();};box.appendChild(b);});
+    } else {
+      const order=['EQ','SQ','AQ']; const key=order[Math.floor((stage-IQ_QS.length)/8)];
+      const j=(stage-IQ_QS.length)%8;
+      if(j===0) qwrap.innerHTML=`<h2>${SCALE_SETS[key].title}</h2><p class="muted">Оценивай, насколько согласен. Если не думал — оставь 5: это считается честным ответом по умолчанию.</p><div class="slider-row"><label id="lbl"></label><input type="range" min="1" max="10" value="5" id="rng"><div class="scale-nums"><span>1 · не согласен</span><span>5 · нейтрально</span><span>10 · полностью согласен</span></div></div><div class="qnav"><button class="btn" id="next">Дальше</button></div>`;
+      const rng=qwrap.querySelector('#rng'),lbl=qwrap.querySelector('#lbl');
+      const val=state[key.toLowerCase()][j]; rng.value=val; lbl.textContent=SCALE_SETS[key].qs[j]+` (${val})`;
+      rng.oninput=()=>{state[key.toLowerCase()][j]=+rng.value;lbl.textContent=SCALE_SETS[key].qs[j]+` (${rng.value})`;};
+      qwrap.querySelector('#next').onclick=()=>{stage++;render();};
     }
-  });
-});
-
-function finishC(){
-  const t = TESTS[test];
-  let score = 0;
-  if(t.kind === 'mc'){
-    score = Math.round(answers.filter((a,i)=>a === t.questions[i].a).length / t.questions.length * 100);
-  } else {
-    score = Math.round(answers.reduce((s,v)=>s+v,0) / (t.questions.length*10) * 100);
+    document.getElementById('progBar').style.width=(stage/32*100)+'%';
+    if(stage>=32) finish();
   }
-  document.getElementById('quiz').classList.add('hidden');
-  document.getElementById('cresult').classList.remove('hidden');
-  document.getElementById('cr-title').textContent = 'Твой ' + test + ': оценка навыка';
-  const tier = score < 40 ? 0 : score <= 70 ? 1 : 2;
-  document.getElementById('cr-text').textContent = TIER_TEXT[test][tier][1];
-  const fg = document.getElementById('ring-fg');
-  fg.style.strokeDashoffset = 339;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    fg.style.strokeDashoffset = 339 * (1 - score/100);
-  }));
-  // счётчик
-  let shown = 0;
-  const timer = setInterval(()=>{
-    shown += Math.max(1, Math.round(score/40));
-    if(shown >= score){ shown = score; clearInterval(timer); }
-    document.getElementById('cnum').textContent = shown;
-  }, 30);
-  const h = loadHistory();
-  h[test] = score;
-  localStorage.setItem(KEY, JSON.stringify(h));
-  const el = document.getElementById('last-'+test);
-  if(el) el.textContent = 'Последний результат: ' + score + '/100';
+  function finish(){
+    const eq=norm(state.eq,SCALE_SETS.EQ.rev),sq=norm(state.sq,[]),aq=norm(state.aq,[]);
+    const iq=90+state.iqOk*7+Math.max(0,8-state.iqOk-4)*2; // 90..146 с поправкой за сложность
+    const res={iq,eq,sq,aq,ts:Date.now()};
+    localStorage.setItem(CO_KEY,JSON.stringify(res));
+    SFX.fanfare&&SFX.fanfare();
+    qwrap.innerHTML=`<div class="type-hero"><div class="code">Готово!</div><p>Результаты сохранены — они появятся в профиле на странице «Результат».</p><br><a class="btn" href="result.html">Посмотреть всё вместе</a></div>`;
+  }
+  function norm(arr,rev){ // rev: индексы с обратной шкалой
+    let sum=0; arr.forEach((v,i)=>{const w=(rev.includes(i))?(11-v):v; sum+=w-5.5;});
+    return Math.round(50+sum/(arr.length*4.5)*50);
+  }
+  render();
 }
-
-function backToCards(){
-  document.getElementById('cresult').classList.add('hidden');
-  document.getElementById('quiz').classList.add('hidden');
-  document.getElementById('intro').classList.remove('hidden');
-  document.getElementById('cards').classList.remove('hidden');
-}
+document.addEventListener('DOMContentLoaded',initCoeff);

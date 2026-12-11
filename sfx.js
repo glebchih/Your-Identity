@@ -1,33 +1,31 @@
-/* ===== Your-Identity — звуковой движок (Web Audio, без файлов) ===== */
-"use strict";
-const SFX = (function(){
-  let ctx = null;
-  let muted = localStorage.getItem('yi_sfx') === 'off';
-  function ac(){
-    if(!ctx){
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if(AC) ctx = new AC();
-    }
-    return ctx;
+(function(){
+  const KEY='yi_sound';
+  let on = localStorage.getItem(KEY)!=='0';
+  let ctx=null;
+  function ac(){ if(!ctx){ try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } return ctx; }
+  function tone(f,dur,type,vol,when){
+    const c=ac(); if(!c||!on) return;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(vol||.12, c.currentTime+(when||0));
+    g.gain.exponentialRampToValueAtTime(.0001, c.currentTime+(when||0)+dur);
+    o.connect(g).connect(c.destination);
+    o.start(c.currentTime+(when||0)); o.stop(c.currentTime+(when||0)+dur+.05);
   }
-  function tone(freq, dur, type, vol, when){
-    if(muted) return;
-    const c = ac(); if(!c) return;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = type || 'sine'; o.frequency.value = freq;
-    const t0 = c.currentTime + (when || 0);
-    g.gain.setValueAtTime(vol || 0.12, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(c.destination);
-    o.start(t0); o.stop(t0 + dur + 0.05);
-  }
-  return {
-    pick:    function(){ tone(520, 0.08, 'sine', 0.12); },
-    next:    function(){ tone(420, 0.10, 'triangle', 0.10); tone(560, 0.12, 'triangle', 0.08, 0.06); },
-    tick:    function(){ tone(660, 0.04, 'square', 0.05); },
-    fanfare: function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.35, 'triangle', 0.14, i*0.12); }); },
-    muted:   function(){ return muted; },
-    toggle:  function(){ muted = !muted; localStorage.setItem('yi_sfx', muted ? 'off' : 'on'); return !muted; }
+  window.SFX={
+    get enabled(){return on;},
+    toggle(){ on=!on; localStorage.setItem(KEY,on?'1':'0'); const b=document.getElementById('sfxBtn'); if(b) b.textContent=on?'🔊':'🔇'; return on; },
+    click(){ tone(520,.07,'triangle',.1); },
+    flip(){ tone(340,.09,'sine',.08); tone(480,.08,'sine',.06,.05); },
+    tick(){ tone(880,.03,'square',.04); },
+    fanfare(){ [523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.12,i*.12)); },
+    good(){ tone(660,.12,'sine',.1); tone(880,.15,'sine',.1,.1); }
   };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const b=document.getElementById('sfxBtn');
+    if(b){ b.textContent=on?'🔊':'🔇'; b.addEventListener('click',()=>SFX.toggle()); }
+    document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>SFX.flip()));
+    document.querySelectorAll('.ans').forEach(a=>a.addEventListener('click',()=>SFX.click()));
+    document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>SFX.tick()));
+  });
 })();
-window.SFX = SFX;

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Классификация — Your Identity</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/logo-192.png">
+<meta name="theme-color" content="#8b5cf6"><link rel="stylesheet" href="styles.css">
+</head><body data-page="soc.html">
+<header>
+ <div class="brand"><img src="icons/logo-192.png" alt="логотип"><h1>Your Identity</h1></div>
+ <nav><a href="index.html">Главная</a><a href="test.html">Тест</a><a href="coeff.html">Коэффициенты</a><a href="result.html">Результат</a><a href="soc.html" class="active">Классификация</a><a href="ai.html">ИИ-ассистент</a><button id="sfxBtn" title="Звук вкл/выкл">🔊</button></nav>
+</header>
+<main>
+
+<div class="card">
+ <h2>Упрощённая классификация</h2>
+ <div class="disclaimer">⚠️ Такое деление людей на типы <b>не является общепризнанным</b> — прежде всего из-за своей стереотипности: живые характеры не укладываются в шесть ящиков. Воспринимай это как развлечение и повод для размышлений, а не как диагноз.</div>
+ <p class="muted">Пройди 30 вопросов (по 5 на каждый тип) и узнай, к какому типу иерархии ты ближе. Сигма — самый сильный по характеру тип, но живёт вне пирамиды: по собственному выбору.</p>
+</div>
+<div id="socQuiz">
+ <div class="card qcard">
+  <div class="qnum" id="qnum"></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="answers" id="answers"></div>
+  <div class="progress" style="margin-top:16px"><i id="progBar"></i></div>
+ </div>
+</div>
+<div id="socResult"></div>
+
+<div class="card">
+ <h3>Пирамида типов</h3>
+ <div class="pyramid-wrap">
+  <svg viewBox="0 0 400 330" width="400" style="max-width:100%">
+   <polygon points="200,10 130,95 270,95" fill="#2f80ed"/><text x="200" y="72" text-anchor="middle" fill="#fff" font-weight="bold" font-size="20">АЛЬФА</text>
+   <polygon points="130,100 270,100 292,160 108,160" fill="#17c3a2"/><text x="200" y="138" text-anchor="middle" fill="#fff" font-weight="bold" font-size="20">БЕТА</text>
+   <polygon points="108,165 292,165 314,225 86,225" fill="#54b435"/><text x="200" y="203" text-anchor="middle" fill="#fff" font-weight="bold" font-size="20">ДЕЛЬТА</text>
+   <polygon points="86,230 314,230 336,290 64,290" fill="#f2a33c"/><text x="200" y="268" text-anchor="middle" fill="#fff" font-weight="bold" font-size="20">ГАММА</text>
+   <polygon points="64,295 336,295 358,328 42,328" fill="#e2574c"/><text x="200" y="320" text-anchor="middle" fill="#fff" font-weight="bold" font-size="20">ОМЕГА</text>
+   <polygon points="330,20 296,95 364,95" fill="#5b4bd4"/><text x="330" y="80" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">СИГМА</text>
+  </svg>
+  <div class="small muted" style="max-width:220px">Сигма похожа на Альфу, но сигмы интровертны и предпочитают быть вне иерархии — по своему собственному выбору.</div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>Типы и их цвета</h3>
+ <div class="soc-grid">
+  <div class="soc-card" style="border-top:4px solid #2f80ed"><h3 style="color:#5aa2f5">Альфа</h3><p class="small">Прирождённый лидер, харизматичный, амбициозный, уверенный в себе, склонный брать на себя ответственность и вести за собой других. Часто ассоциируется с напористым характером и стремлением к доминированию.</p></div>
+  <div class="soc-card" style="border-top:4px solid #17c3a2"><h3 style="color:#3fd9bd">Бета</h3><p class="small">Более спокойный и приземлённый тип, ценящий личные отношения выше карьерных амбиций. Беты часто выступают как надёжные исполнители и умелые организаторы, которые помогают воплощать идеи альф в жизнь. Они эмпатичны, умеют выстраивать глубокие связи, но реже стремятся к лидерству.</p></div>
+  <div class="soc-card" style="border-top:4px solid #54b435"><h3 style="color:#6fd152">Дельта</h3><p class="small">Уравновешенный, практичный человек, который ценит внутренний комфорт, гармонию и стабильность. Дельты не стремятся к власти или грандиозным целям, но отличаются трудолюбием, умением налаживать контакты и поддерживать баланс между работой и личной жизнью.</p></div>
+  <div class="soc-card" style="border-top:4px solid #f2a33c"><h3 style="color:#f7b968">Гамма</h3><p class="small">В разных трактовках — либо идеальный исполнитель, надёжный и стабильный, который отлично справляется с чёткими задачами, либо, наоборот, безынициативный и не стремящийся к лидерству. Мнения о гаммах противоречивы: одни видят в них надёжных хранителей традиций, другие — людей, не стремящихся к развитию.</p></div>
+  <div class="soc-card" style="border-top:4px solid #e2574c"><h3 style="color:#ef8377">Омега</h3><p class="small">В популярной культуре часто изображается как человек, избегающий ответственности, слабый, боящийся перемен. Однако в некоторых интерпретациях омега — это интроверт с богатым внутренним миром, который просто не нуждается в одобрении окружающих и занимается тем, что ему действительно интересно.</p></div>
+  <div class="soc-card" style="border-top:4px solid #5b4bd4"><h3 style="color:#8f7ff0">Сигма</h3><p class="small">Самодостаточный, независимый, не стремящийся к социальной иерархии и не играющий по общепринятым правилам. Сигмы часто воспринимаются как загадочные одиночки, которые не привязываются к людям ради статуса, а выбирают общение по интересам. Самый сильный по характеру тип — но вне пирамиды, по собственному выбору.</p></div>
+ </div>
+</div>
+
+</main>
+<footer>Your Identity · познай себя — бесплатно и офлайн</footer>
+<script src="sfx.js"></script><script src="soc.js"></script><script src="pwa.js"></script>
+</body></html>

@@ -1,63 +1,31 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тест личности — Your-Identity</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест — Your Identity</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/logo-192.png">
+<meta name="theme-color" content="#8b5cf6"><link rel="stylesheet" href="styles.css">
+</head><body data-page="test.html">
+<header>
+ <div class="brand"><img src="icons/logo-192.png" alt="логотип"><h1>Your Identity</h1></div>
+ <nav><a href="index.html">Главная</a><a href="test.html" class="active">Тест</a><a href="coeff.html">Коэффициенты</a><a href="result.html">Результат</a><a href="soc.html">Классификация</a><a href="ai.html">ИИ-ассистент</a><button id="sfxBtn" title="Звук вкл/выкл">🔊</button></nav>
+</header>
+<main>
 
-<nav>
-  <a class="logo" href="index.html"><b><img class="nav-av" src="logo-round.png" alt=""> Your-Identity</b></a>
-  <a class="link" href="index.html">Главная</a>
-  <a class="link active" href="test.html">Тест личности</a>
-  <a class="link" href="types.html">Типы</a>
-  <a class="link" href="coeff.html">Коэффициенты</a>
-  <a class="link" href="ai.html">ИИ-ассистент</a>
-  <button class="sfx-btn" id="sfxbtn" title="Звук вкл/выкл">🔊</button>
-</nav>
+<div id="start" class="card qcard">
+ <h2>Тест на 16 типов</h2>
+ <p class="muted">48 утверждений, шкала от 1 («совершенно нет») до 10 («полностью да»). Отвечай, как есть на самом деле — тип предскажется уже по ходу теста. Клавиатура: 1–5 — варианты, Enter — нейтрально.</p><br>
+ <button class="btn" id="begin">Начать</button>
+</div>
+<div id="quiz" hidden>
+ <div class="qcard">
+  <div class="qnum" id="qnum"></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="answers" id="answers"></div>
+  <div class="progress"><i id="progBar"></i></div>
+  <div class="predict" id="predict">🔮 Пока похоже на: <b id="predictText"></b></div>
+ </div>
+</div>
 
-<main class="wrap" style="max-width:760px">
-  <div class="pmeta"><span id="qnum">Вопрос 1 из 48</span><span id="dim">Дихотомия: энергия</span></div>
-  <div class="progress"><i id="pbar"></i></div>
-  <div class="predict" id="predict" style="display:none"></div>
-
-  <div class="card q-card" id="qcard">
-    <div class="q-dim" id="qdim"></div>
-    <div class="q-text" id="qtext">Загрузка…</div>
-    <div class="scale">
-      <div class="scale-val" id="sval">5</div>
-      <input type="range" id="slider" min="1" max="10" step="1" value="5">
-      <div class="scale-marks" style="margin-top:10px">
-        <span>1 — не согласен</span><span>10 — полностью согласен</span>
-      </div>
-    </div>
-    <div class="q-actions">
-      <button class="btn btn-ghost btn-sm" id="prev">← Назад</button>
-      <button class="btn btn-sm" id="next">Дальше →</button>
-    </div>
-  </div>
-
-  <p class="note center pulse" id="hint" style="display:none">Перетащи ползунок, чтобы выбрать ответ, и нажми «Дальше»</p>
-  <p class="note center">Отвечай, как ты обычно себя ведёшь, а не как «правильно».</p>
 </main>
-<footer class="footer">Your-Identity · тест личности</footer>
-
-<script src="app.js"></script>
-<script src="sfx.js"></script>
-<script src="pwa.js"></script>
-<script>
-  var sb = document.getElementById("sfxbtn");
-  if(sb && window.SFX) sb.textContent = SFX.muted() ? "\uD83D\uDD07" : "\uD83D\uDD0A";
-  if(sb) sb.addEventListener("click", function(){ sb.textContent = SFX.toggle() ? "\uD83D\uDD0A" : "\uD83D\uDD07"; });
-</script>
-</body>
-</html>
+<footer>Your Identity · познай себя — бесплатно и офлайн</footer>
+<script src="sfx.js"></script><script src="app.js"></script><script src="pwa.js"></script>
+</body></html>

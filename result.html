@@ -1,76 +1,49 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Твой результат — Your-Identity</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Результат — Your Identity</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/logo-192.png">
+<meta name="theme-color" content="#8b5cf6"><link rel="stylesheet" href="styles.css">
+</head><body data-page="result.html">
+<header>
+ <div class="brand"><img src="icons/logo-192.png" alt="логотип"><h1>Your Identity</h1></div>
+ <nav><a href="index.html">Главная</a><a href="test.html">Тест</a><a href="coeff.html">Коэффициенты</a><a href="result.html" class="active">Результат</a><a href="soc.html">Классификация</a><a href="ai.html">ИИ-ассистент</a><button id="sfxBtn" title="Звук вкл/выкл">🔊</button></nav>
+</header>
+<main>
 
-<nav>
-  <a class="logo" href="index.html"><b><img class="nav-av" src="logo-round.png" alt=""> Your-Identity</b></a>
-  <a class="link" href="index.html">Главная</a>
-  <a class="link" href="test.html">Тест личности</a>
-  <a class="link" href="types.html">Типы</a>
-  <a class="link" href="coeff.html">Коэффициенты</a>
-  <a class="link" href="ai.html">ИИ-ассистент</a>
-  <button class="sfx-btn" id="sfxbtn" title="Звук вкл/выкл">🔊</button>
-</nav>
+<div id="resBox"></div>
 
-<main class="wrap" id="content">
-  <div class="type-hero" id="thero">
-    <span class="tag" id="tgroup">тип</span>
-    <div class="type-code" id="tcode">····</div>
-    <div class="type-role" id="trole"></div>
-    <div class="type-group" id="tdesc-short"></div>
-  </div>
-
-  <section class="section" style="padding-top:34px">
-    <h2>Твой баланс по дихотомиям</h2>
-    <div id="dims"></div>
-  </section>
-
-  <section class="section">
-    <h2>Кто ты такой</h2>
-    <p id="tdesc" style="font-size:1.05rem"></p>
-    <div class="grid g2" style="margin-top:24px">
-      <div class="card"><h3>💪 Сильные стороны</h3><ul class="res-list" id="tplus"></ul></div>
-      <div class="card"><h3>⚠️ Слабые стороны</h3><ul class="res-list warn" id="tminus"></ul></div>
-    </div>
-    <div class="card" style="margin-top:18px"><h3>🧭 Советы именно тебе</h3><ul class="res-list tip" id="tadv"></ul></div>
-  </section>
-
-  <section class="section">
-    <h2>Известные персонажи с твоим типом</h2>
-    <p class="note" style="margin-top:0">Типизации персонажей — по версиям сообщества (Personality Database и подобные). Положи картинки в папку images/КОД/ под именами c1.jpg…c5.jpg — они появятся в карточках.</p>
-    <div class="chars" id="chars"></div>
-  </section>
-
-  <section class="section center">
-    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-      <a class="btn btn-ghost" href="coeff.html">Проверить IQ / EQ / SQ / AQ →</a>
-      <button class="btn" onclick="restartTest()">Пройти заново ↻</button>
-    </div>
-    <p class="note">Это развлекательный типаж, а не клиническая диагностика. Люди сложнее, чем 16 букв 😉</p>
-  </section>
-<div id="extras"></div>
 </main>
-<footer class="footer">Your-Identity · результат теста</footer>
-<script src="app.js"></script>
-<script src="sfx.js"></script>
-<script src="pwa.js"></script>
-<script>
-  var sb = document.getElementById("sfxbtn");
-  if(sb && window.SFX) sb.textContent = SFX.muted() ? "\uD83D\uDD07" : "\uD83D\uDD0A";
-  if(sb) sb.addEventListener("click", function(){ sb.textContent = SFX.toggle() ? "\uD83D\uDD0A" : "\uD83D\uDD07"; });
-</script>
-</body>
-</html>
+<footer>Your Identity · познай себя — бесплатно и офлайн</footer>
+<script src="sfx.js"></script><script src="app.js"></script><script>
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const ans=JSON.parse(localStorage.getItem('yi_answers')||'null');
+  const box=document.getElementById('resBox');
+  if(!ans||ans.filter(a=>a!=null).length<10){box.innerHTML='<div class="card"><h2>Результата пока нет</h2><p class="muted">Сначала пройди тест — вопросов всего 48, а пользы на всю жизнь.</p><br><a class="btn" href="test.html">Пройти тест</a></div>';return;}
+  const d=dichotomies(ans), code=typeFrom(rawScores(ans)), T=TYPES[code];
+  const dims={EI:['Экстраверсия','Интроверсия'],SN:['Сенсорика','Интуиция'],TF:['Логика','Чувство'],JP:['Рациональность','Иррациональность']};
+  const bars=Object.keys(dims).map(k=>{const o=d[k];const first=o.first;const pct=first?o.pct:100-o.pct;const l=first?dims[k][0]:dims[k][1];
+    return `<div class="bar-row"><span>${l}</span><span>${Math.round(pct)}%</span></div><div class="bar"><i style="width:${pct}%;background:${T.c}"></i></div>`+(o.border?`<div class="edge-card small">⚖️ Пограничная дихотомия (${l} — ${Math.round(pct)}%): перевес меньше 10%. Близкий альтернативный тип может отличаться — тип может меняться от настроения и этапа жизни.</div>`:'');}).join('');
+  const dual=DUAL[code], opp=code.split('').map(c=>({E:'I',I:'E',S:'N',N:'S',T:'F',F:'T',J:'P',P:'J'})[c]).join('');
+  const co=JSON.parse(localStorage.getItem('yi_coeffs')||'null');
+  const soc=JSON.parse(localStorage.getItem('yi_soc_result')||'null');
+  const coHtml=co?`<div class="card"><h3>📊 Твои коэффициенты</h3><div class="bar-row"><span>IQ (оценка)</span><span>${co.iq}</span></div><div class="bar"><i style="width:${Math.min(100,(co.iq-60))}%;background:#8b5cf6"></i></div><div class="bar-row"><span>EQ — эмоциональный интеллект</span><span>${co.eq}</span></div><div class="bar"><i style="width:${co.eq}%;background:#34d399"></i></div><div class="bar-row"><span>SQ — системное мышление</span><span>${co.sq}</span></div><div class="bar"><i style="width:${co.sq}%;background:#22d3ee"></i></div><div class="bar-row"><span>AQ — черты аутичного спектра</span><span>${co.aq}</span></div><div class="bar"><i style="width:${co.aq}%;background:#fbbf24"></i></div><p class="small muted" style="margin-top:10px">Это самооценка и развлекательные оценки, а не официальная диагностика.</p></div>`:`<div class="card"><p class="muted">Коэффициенты ещё не измерены. <a href="coeff.html">Пройти блок IQ/EQ/SQ/AQ</a></p></div>`;
+  const socHtml=soc?`<div class="card"><h3>🔺 Классификация: ${SOCNAMES[soc.top]}</h3><p class="muted small">Упрощённая классификация — развлекательная модель, не общепризнанная в психологии.</p></div>`:'';
+  box.innerHTML=`
+   <div class="type-hero" style="background:linear-gradient(135deg,${T.c},#111827)">
+     <div class="code">${code}</div><p class="muted" style="color:rgba(255,255,255,.85)">${T.n}</p>
+     <p style="max-width:560px;margin:12px auto 0">${T.d}</p>
+   </div>
+   <div class="card"><h3>Сильные стороны</h3><p>${T.s.join(' · ')}</p><h3 style="margin-top:14px">Дихотомии</h3>${bars}</div>
+   <div class="card"><h3>💞 Совместимость</h3>
+     <div class="match-card"><b>Дуальная пара — ${dual} (${TYPES[dual].n})</b><p class="small muted">Самое лёгкое взаимопонимание: вы усиливаете сильные стороны друг друга, почти не наступая на больное.</p></div>
+     <div class="match-card" style="border-left-color:var(--warn)"><b>Полная противоположность — ${opp} (${TYPES[opp].n})</b><p class="small muted">Самая сложная пара — и самая обучающая: общение с ней развивает то, что у тебя «на минимуме».</p></div>
+   </div>
+   ${coHtml}${socHtml}
+   <div class="qnav"><a class="btn ghost" href="test.html">Пройти заново</a> <a class="btn ghost" href="ai.html">Спросить ассистента</a></div>`;
+  SFX.fanfare&&SFX.fanfare();
+});
+const SOCNAMES={alpha:'Альфа',beta:'Бета',gamma:'Гамма',delta:'Дельта',omega:'Омега',sigma:'Сигма'};
+
+</script><script src="pwa.js"></script>
+</body></html>
