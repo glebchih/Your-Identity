@@ -1,29 +1,132 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Главная — Your Identity</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/logo-192.png">
-<meta name="theme-color" content="#8b5cf6"><link rel="stylesheet" href="styles.css">
-</head><body data-page="index.html">
-<header>
- <div class="brand"><img src="icons/logo-192.png" alt="логотип"><h1>Your Identity</h1></div>
- <nav><a href="index.html" class="active">Главная</a><a href="test.html">Тест</a><a href="coeff.html">Коэффициенты</a><a href="result.html">Результат</a><a href="soc.html">Классификация</a><a href="ai.html">ИИ-ассистент</a><button id="sfxBtn" title="Звук вкл/выкл">🔊</button></nav>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Identity — узнай себя</title>
+<meta name="theme-color" content="#2b2e4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="soundBtn" class="sound-btn" title="Звук вкл/выкл">🔊</button>
+
+<header class="site-header">
+  <div class="brand">
+    <img src="icon-192.png" alt="логотип" class="brand-logo">
+    <h1>Your Identity</h1>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="home">Главная</button>
+    <button class="tab" data-tab="iq">Тест IQ</button>
+    <button class="tab" data-tab="eq">Тест EQ</button>
+    <button class="tab" data-tab="sq">Тест SQ</button>
+    <button class="tab" data-tab="aq">Тест AQ</button>
+    <button class="tab" data-tab="mbti">Тип личности</button>
+    <button class="tab" data-tab="mbti-types">Описания типов</button>
+    <button class="tab" data-tab="classif">Упрощённая классификация</button>
+    <button class="tab" data-tab="assistant">ИИ-ассистент</button>
+  </nav>
 </header>
+
 <main>
 
-<div class="card" style="text-align:center">
- <h2>Познай свою идентичность</h2>
- <p class="muted" style="max-width:520px;margin:10px auto 22px">Пройди тест из 48 вопросов и узнай один из 16 типов личности, измерь коэффициенты IQ, EQ, SQ и AQ, загляни в упрощённую классификацию и спроси совет у ИИ-ассистента.</p>
- <a class="btn" href="test.html">Начать тест</a> <a class="btn ghost" href="soc.html">Классификация</a>
-</div>
-<div class="soc-grid">
- <div class="soc-card"><h3>🧭 Тест 16 типов</h3><p class="muted">48 вопросов со шкалой 1–10. Живое предсказание типа уже с 5-го вопроса, а фон плавно перекрашивается под твои ответы.</p></div>
- <div class="soc-card"><h3>📊 Коэффициенты</h3><p class="muted">IQ с разбором задач, EQ — эмоциональный интеллект, SQ — системное мышление, AQ — черты аутичного спектра.</p></div>
- <div class="soc-card"><h3>🔺 Классификация</h3><p class="muted">Альфа, бета, гамма, дельта, омега и сигма: тест из 30 вопросов, пирамида и подробные описания. С пометкой о стереотипности модели.</p></div>
- <div class="soc-card"><h3>🤖 ИИ-ассистент</h3><p class="muted">Отвечает офлайн из базы знаний о типах, а по желанию подключается к YandexGPT или OpenAI через твой ключ.</p></div>
-</div>
-<div class="card"><h3>💾 Всё офлайн</h3><p class="muted">Сайт — PWA: установи его на телефон как приложение, и он будет работать даже без интернета. Все ответы хранятся только у тебя в браузере.</p></div>
+<!-- ГЛАВНАЯ -->
+<section id="tab-home" class="tab-page active">
+  <div class="card">
+    <h2>Добро пожаловать!</h2>
+    <p><b>Your Identity</b> — набор психологических мини-тестов и offline-ассистент. Проходи тесты, узнавай себя, делись результатом с друзьями.</p>
+    <ul class="home-list">
+      <li><b>Тест IQ</b> — 20 усложнённых задач на логику, последовательности и пространственное мышление.</li>
+      <li><b>Тест EQ</b> — эмоциональный интеллект: насколько хорошо ты понимаешь и управляешь чувствами.</li>
+      <li><b>Тест SQ</b> — социальный интеллект: общение, эмпатия в группе, переговоры.</li>
+      <li><b>Тест AQ</b> — адаптивность: как ты держишь удар и справляешься с трудностями.</li>
+      <li><b>Тип личности</b> — 48 вопросов по осям E/I, S/N, T/F, J/P, 16 типов, живое предсказание и дуальные пары.</li>
+      <li><b>Упрощённая классификация</b> — тест из 30 вопросов: альфа, бета, гамма, дельта, омега или сигма.</li>
+    </ul>
+    <div class="banner-warn">⚠️ Деление людей на альфа, бета, гамма, дельта, омега и сигма <b>не является общепризнанным в психологии</b> из-за своей стереотипности. Это интернет-типажи, а не научная классификация — относись к результатам с юмором.</div>
+    <p class="muted">Все тесты работают офлайн, результаты никуда не отправляются — они хранятся только в твоём браузере.</p>
+  </div>
+</section>
+
+<!-- IQ -->
+<section id="tab-iq" class="tab-page">
+  <div data-test="iq"></div>
+</section>
+
+<!-- EQ -->
+<section id="tab-eq" class="tab-page">
+  <div data-test="eq"></div>
+</section>
+
+<!-- SQ -->
+<section id="tab-sq" class="tab-page">
+  <div data-test="sq"></div>
+</section>
+
+<!-- AQ -->
+<section id="tab-aq" class="tab-page">
+  <div data-test="aq"></div>
+</section>
+
+<!-- MBTI -->
+<section id="tab-mbti" class="tab-page">
+  <div data-test="mbti"></div>
+</section>
+
+<!-- ОПИСАНИЯ 16 ТИПОВ -->
+<section id="tab-mbti-types" class="tab-page">
+  <div class="card">
+    <h2>16 типов личности</h2>
+    <p class="muted">Краткие описания всех типов по четырём осям: интроверт/экстраверт, сенсорик/интуит, логик/этик, рационал/иррационал. Цвет карточки — «темперамент» типа.</p>
+  </div>
+  <div id="mbti-types-grid"></div>
+</section>
+
+<!-- УПРОЩЁННАЯ КЛАССИФИКАЦИЯ -->
+<section id="tab-classif" class="tab-page">
+  <div class="banner-warn">⚠️ Деление людей на альфа, бета, гамма, дельта, омега и сигма <b>не является общепризнанным в психологии</b> из-за своей стереотипности. Это популярная интернет-типажная схема, а не научная классификация. Тест — развлечение, а не диагноз.</div>
+  <div id="classif-subtabs" class="subtabs">
+    <button class="btn btn-primary active" data-sub="test">Пройти тест</button>
+    <button class="btn" data-sub="types">Описания типов</button>
+    <button class="btn" data-sub="pyramid">Пирамида</button>
+  </div>
+  <div id="classif-test" class="tab-section"><div data-test="classif"></div></div>
+  <div id="classif-types" class="tab-section hidden"></div>
+  <div id="classif-pyramid" class="tab-section hidden"></div>
+</section>
+
+<!-- АССИСТЕНТ -->
+<section id="tab-assistant" class="tab-page">
+  <div class="card chat-card">
+    <h2>ИИ-ассистент</h2>
+    <p class="muted">Офлайн-помощник сайта: расскажет про тесты, типы и как устроен сайт. Работает без интернета.</p>
+    <div id="assistant-log" class="chat-log"></div>
+    <div class="chat-input-row">
+      <input id="assistant-input" type="text" placeholder="Спросите меня о чём угодно...">
+      <button id="assistant-send" class="btn btn-primary">Отправить</button>
+    </div>
+  </div>
+</section>
 
 </main>
-<footer>Your Identity · познай себя — бесплатно и офлайн</footer>
-<script src="sfx.js"></script><script src="pwa.js"></script>
-</body></html>
+
+<footer>
+  <p class="version">Your Identity • версия 4.2 • сборка 13.12.2026 • все файлы лежат плоско в корне архива</p>
+</footer>
+
+<script src="storage.js"></script>
+<script src="sounds.js"></script>
+<script src="utils.js"></script>
+<script src="iq.js"></script>
+<script src="eq.js"></script>
+<script src="sq.js"></script>
+<script src="aq.js"></script>
+<script src="mbti-types.js"></script>
+<script src="mbti.js"></script>
+<script src="classification.js"></script>
+<script src="assistant.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

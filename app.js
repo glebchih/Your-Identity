@@ -1,173 +1,276 @@
-/* Your Identity — ядро: тест 16 типов, живое предсказание, фон, пограничность */
 'use strict';
-const DIMS = { EI:['E','I'], SN:['S','N'], TF:['T','F'], JP:['J','P'] };
+/* Главный скрипт: движок тестов, вкладки, звуки, PWA, ассистент. */
+const TestRegistry = window.TestRegistry; // уже объявлен в utils.js
 
-const TYPES = {
- INTJ:{n:'Стратег',d:'Видит систему там, где другие видят хаос. Независимый, дальновидный, любит сложные задачи и собственные стандарты.',s:['Самостоятельность','Стратегическое мышление','Независимость суждений'],c:'#6366f1'},
- INTP:{n:'Учёный',d:'Идея для него — топливо. Любит разбирать всё до винтиков, гибок и любопытен, но не терпит бессмысленных правил.',s:['Глубокий анализ','Креативность','Объективность'],c:'#8b5cf6'},
- ENTJ:{n:'Командир',d:'Прирождённый организатор: ставит амбициозные цели и ведёт к ним. Прям, решителен, ценит эффективность.',s:['Лидерство','Решительность','Стратегия'],c:'#f59e0b'},
- ENTP:{n:'Полемист',d:'Генератор идей и любитель споров ради истины. Быстро схватывает новое, скучает от рутины.',s:['Гибкость','Остроумие','Смелость идей'],c:'#f97316'},
- INFJ:{n:'Провидец',d:'Тихий идеалист с сильной интуицией на людей. Ищет глубокий смысл и вдохновляет других тихо, но цепко.',s:['Эмпатия','Вдохновение','Проницательность'],c:'#22d3ee'},
- INFP:{n:'Мечтатель',d:'Живёт по внутренним ценностям. Чувствителен, творчески одарён, готов стоять за свои убеждения до конца.',s:['Искренность','Креативность','Открытость'],c:'#a78bfa'},
- ENFJ:{n:'Наставник',d:'Заряжает людей и помогает им расти. Тёплый, харизматичный, хорошо читает эмоции комнаты.',s:['Харизма','Эмпатия','Организация людей'],c:'#34d399'},
- ENFP:{n:'Активист',d:'Вечный двигатель: энтузиазм, спонтанность, жажда возможностей. Скучает от ограничений, цветёт в новизне.',s:['Энтузиазм','Общительность','Творчество'],c:'#ec4899'},
- ISTJ:{n:'Инспектор',d:'Опора порядка: надёжен, точен, уважает правила и договорённости. Делает обещанное без напоминаний.',s:['Надёжность','Ответственность','Внимание к деталям'],c:'#0ea5e9'},
- ISFJ:{n:'Защитник',d:'Тихая забота в чистом виде. Терпелив, предан, замечает потребности окружающих раньше, чем они их озвучат.',s:['Заботливость','Надёжность','Терпение'],c:'#14b8a6'},
- ESTJ:{n:'Администратор',d:'Организует мир вокруг: планы, порядок, исполнение. Практичный и прямой, верит в чёткие структуры.',s:['Организованность','Практичность','Твёрдость'],c:'#84cc16'},
- ESFJ:{n:'Хозяин',d:'Душа коллектива: следит, чтобы всем было комфортно, и охотно берёт на себя бытовую и эмоциональную координацию.',s:['Отзывчивость','Дружелюбие','Практичная забота'],c:'#22c55e'},
- ISTP:{n:'Мастер',d:'Спокойный прагматик и технарь: разбирается, как всё устроено, и любит решать задачи руками по ходу дела.',s:['Холодная голова','Мастерство','Автономность'],c:'#64748b'},
- ISFP:{n:'Артист',d:'Тихий эстет: живёт чувствами и моментом, выражает себя через стиль, творчество и бережное отношение к близким.',s:['Творчество','Гармония','Тактичность'],c:'#f472b6'},
- ESTP:{n:'Делец',d:'Действует сейчас, думает в процессе. Энергичный, рискованный, отлично работает в кризисе и на практике.',s:['Смелость','Быстрота реакции','Практичность'],c:'#ef4444'},
- ESFP:{n:'Весельчак',d:'Живая энергия вокруг: любит внимание, приключения и делать приятное людям. Жизнь — сцена, и это неплохо.',s:['Обаяние','Спонтанность','Щедрость'],c:'#fb7185'},
-};
-const DUAL = {INTJ:'ESFP',ESFP:'INTJ',INTP:'ESFJ',ESFJ:'INTP',ENTJ:'ISFP',ISFP:'ENTJ',ENTP:'ISFJ',ISFJ:'ENTP',INFJ:'ESTP',ESTP:'INFJ',INFP:'ESTJ',ESTJ:'INFP',ENFJ:'ISTP',ISTP:'ENFJ',ENFP:'ISTJ',ISTJ:'ENFP'};
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
 
-/* 48 вопросов: по 12 на дихотомию; s=1 → согласие тянет к первой букве */
-const QUESTIONS = [
- {d:'EI',s:1,t:'После насыщенного дня в компании я чувствую прилив энергии, а не усталость.'},
- {d:'EI',s:-1,t:'Чтобы сосредоточиться, мне лучше всего работается в одиночестве.'},
- {d:'EI',s:1,t:'В новой компании я обычно первым начинаю разговор.'},
- {d:'EI',s:-1,t:'Я часто откладываю ответы на сообщения, потому что могу, а не из вредности.'},
- {d:'EI',s:1,t:'Шумная вечеринка для меня — скорее удовольствие, чем испытание.'},
- {d:'EI',s:-1,t:'После долгого общения даже с приятными людьми мне нужна «перезагрузка» наедине с собой.'},
- {d:'EI',s:1,t:'Мне легко выступать перед группой людей без долгой подготовки.'},
- {d:'EI',s:-1,t:'Я предпочитаю иметь несколько близких друзей, а много знакомых.'},
- {d:'EI',s:1,t:'Оказавшись в незнакомом городе, я легко знакомлюсь с людьми.'},
- {d:'EI',s:-1,t:'Длительное общение выматывает меня сильнее, чем физическая работа.'},
- {d:'EI',s:1,t:'В команде я чаще озвучиваю общие мысли вслух, чем обдумываю их молча.'},
- {d:'EI',s:-1,t:'Я до сих пор люблю проводить время в одиночестве больше, чем в компаниях.'},
- {d:'SN',s:1,t:'Я доверяю проверенному опыту больше, чем красивым теориям.'},
- {d:'SN',s:-1,t:'Я часто замечаю скрытые закономерности и намёки там, где другие видят просто факты.'},
- {d:'SN',s:1,t:'В разговоре я предпочитаю конкретику: что, когда и как.'},
- {d:'SN',s:-1,t:'Мне интереснее обсуждать, чем это может стать, а не чем оно является.'},
- {d:'SN',s:1,t:'Я внимательно замечаю детали: цвет, фактуру, мелкие изменения вокруг.'},
- {d:'SN',s:-1,t:'Увлекаясь идеей, я могу упускать из виду текущие мелочи.'},
- {d:'SN',s:1,t:'Инструкции я читаю от начала до конца, прежде чем что-то делать.'},
- {d:'SN',s:-1,t:'Я люблю метафоры и аналогии больше, чем сухие определения.'},
- {d:'SN',s:1,t:'Мои мечты обычно близки к реальному и достижимому.'},
- {d:'SN',s:-1,t:'Я легко представляю, как всё могло бы быть совсем иначе — и это вдохновляет меня.'},
- {d:'SN',s:1,t:'Из двух вариантов я выберу тот, что проверен практикой.'},
- {d:'SN',s:-1,t:'В описаниях я сначала ухватываю общий смысл, а детали догоняют потом.'},
- {d:'TF',s:1,t:'В споре меня убеждает логика, а не тон и эмоции собеседника.'},
- {d:'TF',s:-1,t:'Я считаю, что поддержать человека важнее, чем сразу указать на ошибку.'},
- {d:'TF',s:1,t:'Мне проще дать объективную оценку, чем утешать.'},
- {d:'TF',s:-1,t:'Мои решения часто зависят от того, как это повлияет на людей.'},
- {d:'TF',s:1,t:'Я спокойно критикую работу, если вижу в ней недочёты.'},
- {d:'TF',s:-1,t:'Конфликты я стараюсь сглаживать, даже если прав не я.'},
- {d:'TF',s:1,t:'Фраза «это несправедливо» — слабый аргумент без доказательств.'},
- {d:'TF',s:-1,t:'Я хорошо чувствую, что чувствуют окружающие, ещё до того, как они скажут.'},
- {d:'TF',s:1,t:'Когда выбираю технику, я смотрю характеристики, а не «как выглядит».'},
- {d:'TF',s:-1,t:'Мне важно, чтобы решения команды всех устраивали по-человечески.'},
- {d:'TF',s:1,t:'Я редко позволяю настроению влиять на важные решения.'},
- {d:'TF',s:-1,t:'Тёплая атмосфера в деле для меня ценнее максимальной эффективности.'},
- {d:'JP',s:1,t:'Планирование — мой способ жить спокойно: списки и сроки меня успокаивают.'},
- {d:'JP',s:-1,t:'Я люблю оставлять планы «открытыми» — вдруг подвернётся что-то интереснее.'},
- {d:'JP',s:1,t:'Незакрытые дела раздражают меня сильнее, чем скука.'},
- {d:'JP',s:-1,t:'Дедлайн для меня — скорее сигнал к рывку, чем к спокойному графику.'},
- {d:'JP',s:1,t:'Мне приятнее завершить начатое, чем начать новое.'},
- {d:'JP',s:-1,t:'Внезапная смена планов скорее радует меня, чем пугает.'},
- {d:'JP',s:1,t:'В поездке я заранее продумываю маршрут и бронирования.'},
- {d:'JP',s:-1,t:'Я решаю вопросы по мере поступления и редко планирую дальше пары дней.'},
- {d:'JP',s:1,t:'Чёткие правила делают жизнь понятнее, а не теснее.'},
- {d:'JP',s:-1,t:'Я доверяю импровизации больше, чем регламенту.'},
- {d:'JP',s:1,t:'Списки дел — мой ежедневный инструмент, а не разовое украшение.'},
- {d:'JP',s:-1,t:'Я часто бросаю рутину ради спонтанной идеи.'},
-];
+function setAccent(color){
+  if(color) document.documentElement.style.setProperty('--accent', color);
+}
 
-const SCORES_KEY='yi_answers';
-
-function rawScores(ans){ // ans: массив длины 48 (1..10) или null
-  const s={EI:0,SN:0,TF:0,JP:0};
-  QUESTIONS.forEach((q,i)=>{
-    const a=ans[i]; if(a==null) return;
-    s[q.d]+=((a-5.5)*q.s);
+function activateTab(id){
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.classList.toggle('active', t.dataset.tab === id);
   });
-  return s;
+  document.querySelectorAll('.tab-page').forEach(function(p){
+    p.classList.toggle('active', p.id === 'tab-' + id);
+  });
+  Sound.click();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function typeFrom(scores){
-  let code='';
-  for(const d in DIMS) code += scores[d]>0 ? DIMS[d][0] : DIMS[d][1];
-  return code;
-}
-function dichotomies(ans){
-  const out={}; const s=rawScores(ans);
-  for(const d in DIMS){
-    const max=4.5*QUESTIONS.filter(q=>q.d===d).length;
-    const pct=50+(s[d]/max)*50; // 0..100 в сторону первой буквы
-    out[d]={score:s[d],pct:Math.max(0,Math.min(100,pct)),first:pct>=50,
-      border:Math.abs(s[d])<=max*0.10};
+
+function mountTest(def){
+  const mount = document.querySelector('[data-test="' + def.id + '"]');
+  if(!mount) return;
+  mount.innerHTML = '';
+
+  const card = el('div', 'card');
+  card.appendChild(el('h2', null, def.title));
+  card.appendChild(el('p', 'muted', def.desc));
+
+  const progress = el('div', 'progress');
+  const fill = el('div', 'progress-fill');
+  progress.appendChild(fill);
+
+  const counter = el('div', 'muted q-count');
+  const qbody = el('div', 'q-body');
+  const nav = el('div', 'q-nav');
+  const prevBtn = el('button', 'btn', '← Назад');
+  const nextBtn = el('button', 'btn btn-primary', 'Далее →');
+  nav.appendChild(prevBtn);
+  nav.appendChild(nextBtn);
+
+  const live = def.live ? el('div', 'live-pred') : null;
+  const resultBox = el('div', 'result');
+
+  card.appendChild(progress);
+  card.appendChild(counter);
+  card.appendChild(qbody);
+  if(live) card.appendChild(live);
+  card.appendChild(nav);
+  card.appendChild(resultBox);
+  mount.appendChild(card);
+
+  const answers = new Array(def.questions.length).fill(null);
+  let idx = 0;
+
+  function updateLive(){
+    if(!live) return;
+    live.innerHTML = def.predict(answers);
   }
-  return out;
-}
-function predict(ans){
-  const done=ans.filter(a=>a!=null).length;
-  const s=rawScores(ans);
-  const code=typeFrom(s);
-  return {code,name:TYPES[code]?TYPES[code].n:'',done};
-}
 
-/* страница теста */
-function initTest(){
-  const startEl=document.getElementById('start');
-  const quizEl=document.getElementById('quiz');
-  if(!quizEl) return;
-  let ans=JSON.parse(localStorage.getItem(SCORES_KEY)||'null');
-  if(!Array.isArray(ans)||ans.length!==QUESTIONS.length) ans=QUESTIONS.map(()=>null);
+  function markChosen(){
+    if(answers[idx] === null) return;
+    if(def.mode === 'correct'){
+      const opts = qbody.querySelectorAll('.option');
+      if(opts[answers[idx]]) opts[answers[idx]].classList.add('chosen');
+    } else {
+      const btns = qbody.querySelectorAll('.scale-btn');
+      if(btns[answers[idx] - 1]) btns[answers[idx] - 1].classList.add('chosen');
+    }
+  }
 
-  const qtext=document.getElementById('qtext'),qnum=document.getElementById('qnum');
-  const answersEl=document.getElementById('answers'),prog=document.getElementById('progBar');
-  const pred=document.getElementById('predict'),predTxt=document.getElementById('predictText');
-  let idx=ans.findIndex(a=>a==null); if(idx<0) idx=0;
+  function renderQuestion(){
+    const q = def.questions[idx];
+    qbody.innerHTML = '';
+    counter.textContent = 'Вопрос ' + (idx + 1) + ' из ' + def.questions.length;
+    fill.style.width = Math.round(idx / def.questions.length * 100) + '%';
 
-  function render(){
-    const q=QUESTIONS[idx];
-    qnum.textContent=`Вопрос ${idx+1} из ${QUESTIONS.length}`;
-    qtext.textContent=q.t;
-    answersEl.innerHTML='';
-    ['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Полностью да'].forEach((lbl,i)=>{
-      const b=document.createElement('button');
-      b.className='ans'; b.textContent=lbl;
-      b.onclick=()=>pick(i*2.5+1); // 1,3.5,6,8.5 → нет, преобразуем ниже к 1..10
-      answersEl.appendChild(b);
+    if(def.mode === 'two-pole'){
+      qbody.appendChild(el('div', 'q-text', utils.esc(idx + 1) + '. ' + utils.esc(q.a)));
+      const scale = el('div', 'scale');
+      for(let v = 1; v <= 10; v++){
+        const s = el('button', 'scale-btn', String(v));
+        s.addEventListener('click', function(){
+          Sound.click();
+          answers[idx] = v;
+          Array.prototype.forEach.call(scale.children, function(c){ c.classList.remove('chosen'); });
+          s.classList.add('chosen');
+          fill.style.width = Math.round((idx + 1) / def.questions.length * 100) + '%';
+          updateLive();
+          setTimeout(function(){
+            if(idx < def.questions.length - 1){ idx++; renderQuestion(); }
+          }, 260);
+        });
+        scale.appendChild(s);
+      }
+      qbody.appendChild(scale);
+      qbody.appendChild(el('div', 'scale-hint',
+        '<span>1 — «' + utils.esc(q.a) + '»</span><span>10 — «' + utils.esc(q.b) + '»</span>'));
+      qbody.appendChild(el('p', 'pole', 'Левое утверждение: «' + utils.esc(q.a) + '»'));
+      qbody.appendChild(el('p', 'pole pole-b', 'Правое: «' + utils.esc(q.b) + '»'));
+    } else if(def.mode === 'agree'){
+      qbody.appendChild(el('div', 'q-text', utils.esc(idx + 1) + '. ' + utils.esc(q.q)));
+      const scale = el('div', 'scale');
+      for(let v = 1; v <= 10; v++){
+        const s = el('button', 'scale-btn', String(v));
+        s.addEventListener('click', function(){
+          Sound.click();
+          answers[idx] = v;
+          Array.prototype.forEach.call(scale.children, function(c){ c.classList.remove('chosen'); });
+          s.classList.add('chosen');
+          fill.style.width = Math.round((idx + 1) / def.questions.length * 100) + '%';
+          setTimeout(function(){
+            if(idx < def.questions.length - 1){ idx++; renderQuestion(); }
+          }, 260);
+        });
+        scale.appendChild(s);
+      }
+      qbody.appendChild(scale);
+      qbody.appendChild(el('div', 'scale-hint',
+        '<span>1 — совершенно не согласен</span><span>10 — полностью согласен</span>'));
+    } else { // correct (IQ)
+      qbody.appendChild(el('div', 'q-text', utils.esc(idx + 1) + '. ' + utils.esc(q.q)));
+      const opts = el('div', 'options');
+      q.options.forEach(function(o, oi){
+        const b = el('button', 'option', utils.esc(o));
+        b.addEventListener('click', function(){
+          Sound.click();
+          Array.prototype.forEach.call(opts.children, function(c){ c.classList.remove('chosen'); });
+          b.classList.add('chosen');
+          answers[idx] = oi;
+          const ok = oi === q.correct;
+          const old = qbody.querySelector('.feedback');
+          if(old) old.remove();
+          qbody.appendChild(el('div', ok ? 'feedback ok' : 'feedback bad',
+            (ok ? '✅ Верно. ' : '❌ Неверно. ') + (q.why || '')));
+          Sound.graded(ok);
+        });
+        opts.appendChild(b);
+      });
+      qbody.appendChild(opts);
+    }
+    markChosen();
+  }
+
+  function showResult(){
+    fill.style.width = '100%';
+    counter.textContent = 'Готово!';
+    qbody.innerHTML = '';
+    nav.classList.add('hidden');
+    resultBox.innerHTML = def.result(answers);
+    if(def.afterFinish) def.afterFinish(answers);
+    Sound.fanfare();
+    const again = el('button', 'btn', '↻ Пройти заново');
+    again.addEventListener('click', function(){
+      for(let i = 0; i < answers.length; i++) answers[i] = null;
+      idx = 0;
+      resultBox.innerHTML = '';
+      nav.classList.remove('hidden');
+      renderQuestion();
+      updateLive();
+      Sound.click();
     });
-    // 5 кнопок → значения 1,3,5,7,9? Точнее: используем 10-балльную шкалу по просьбе: 1..10 через кнопки 1..5 с весами
-    const btns=answersEl.querySelectorAll('.ans');
-    const vals=[1,3,5,7,10];
-    btns.forEach((b,i)=>{ b.onclick=()=>pick(vals[i]); if(ans[idx]===vals[i]) b.classList.add('sel'); });
-    prog.style.width=((idx+1)/QUESTIONS.length*100)+'%';
-    const p=predict(ans);
-    if(p.done>=5){ pred.classList.add('show'); predTxt.textContent=`${p.code} — ${p.name}`; } else pred.classList.remove('show');
+    resultBox.appendChild(again);
   }
-  function pick(v){
-    ans[idx]=v; localStorage.setItem(SCORES_KEY,JSON.stringify(ans));
-    document.body.classList.remove('tint-E','tint-I','tint-T','tint-F');
-    const done=ans.filter(a=>a!=null);
-    // подкрашиваем фон по самой «перевешивающей» дихотомии
-    const s=rawScores(ans); let best=null,bestAbs=0;
-    for(const d in s){ if(Math.abs(s[d])>bestAbs){best=d;bestAbs=Math.abs(s[d]);} }
-    if(best&&bestAbs>0){
-      const first=s[best]>0;
-      const key=best==='EI'?(first?'tint-E':'tint-I'):best==='TF'?(first?'tint-T':'tint-F'):null;
-      if(key) document.body.classList.add(key);
-      else if(best==='SN') document.body.classList.add(first?'tint-E':'tint-I'); // сенсорика→спокойный, интуиция→мягкий
-      else if(best==='JP') document.body.classList.add(first?'tint-T':'tint-F');
+
+  nextBtn.addEventListener('click', function(){
+    if(answers[idx] === null){
+      counter.textContent = 'Сначала выбери ответ — потом «Далее» 🙂';
+      return;
     }
-    if(SFX.click)SFX.click();
-    if(idx<QUESTIONS.length-1){ idx++; render(); }
-    else {
-      localStorage.setItem(SCORES_KEY,JSON.stringify(ans));
-      SFX.fanfare&&SFX.fanfare();
-      location.href='result.html';
+    if(idx < def.questions.length - 1){
+      idx++;
+      renderQuestion();
+      updateLive();
+    } else {
+      showResult();
     }
-  }
-  document.addEventListener('keydown',e=>{
-    if(!quizEl||quizEl.hidden) return;
-    if(e.key>='1'&&e.key<='9'){ const vals=[1,3,5,7,10]; const n=+e.key; const v=vals[Math.min(4,n-1)]; if(n<=5) pick(v); }
-    if(e.key==='0') pick(10);
-    if(e.key==='Enter') pick(5);
   });
-  if(startEl) startEl.onclick=()=>{ startEl.hidden=true; quizEl.hidden=false; render(); SFX.flip&&SFX.flip(); };
-  // если тест уже начат — сразу к вопросам
-  if(ans.some(a=>a!=null)&&startEl){ startEl.hidden=true; quizEl.hidden=false; render(); }
+
+  prevBtn.addEventListener('click', function(){
+    if(idx > 0){
+      idx--;
+      renderQuestion();
+      updateLive();
+    }
+  });
+
+  renderQuestion();
+  updateLive();
 }
-document.addEventListener('DOMContentLoaded',initTest);
+
+function initAssistant(){
+  const log = document.getElementById('assistant-log');
+  const input = document.getElementById('assistant-input');
+  const send = document.getElementById('assistant-send');
+  function addMsg(text, who){
+    const d = el('div', who === 'user' ? 'msg msg-user' : 'msg msg-bot');
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  addMsg('Привет! Я офлайн-ассистент Your Identity. Спроси про тесты, типы личности или классификацию альфа/сигма.', 'bot');
+  function sendMsg(){
+    const t = input.value.trim();
+    if(!t) return;
+    addMsg(t, 'user');
+    input.value = '';
+    setTimeout(function(){
+      addMsg(Assistant.answerFor(t), 'bot');
+      Sound.pop();
+    }, 280);
+  }
+  send.addEventListener('click', sendMsg);
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); sendMsg(); }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  // вкладки
+  document.getElementById('tabs').addEventListener('click', function(e){
+    const b = e.target.closest('.tab');
+    if(b) activateTab(b.dataset.tab);
+  });
+  // переходы по ссылкам-кнопкам внутри результатов
+  document.addEventListener('click', function(e){
+    const b = e.target.closest('[data-open]');
+    if(b) activateTab(b.getAttribute('data-open'));
+  });
+  // под-вкладки классификации
+  const sub = document.getElementById('classif-subtabs');
+  sub.addEventListener('click', function(e){
+    const b = e.target.closest('button[data-sub]');
+    if(!b) return;
+    sub.querySelectorAll('button').forEach(function(x){ x.classList.toggle('active', x === b); });
+    ['classif-test', 'classif-types', 'classif-pyramid'].forEach(function(id){
+      document.getElementById(id).classList.toggle('hidden', id !== 'classif-' + b.dataset.sub);
+    });
+    Sound.click();
+  });
+  // монтируем все зарегистрированные тесты
+  Object.keys(TestRegistry).forEach(function(id){ mountTest(TestRegistry[id]); });
+  // пирамида и карточки типов классификации
+  renderClassificationExtras();
+  // карточки 16 типов MBTI
+  const grid = document.getElementById('mbti-types-grid');
+  if(grid){
+    grid.innerHTML = Object.keys(MBTI_TYPES).map(function(k){
+      const t = MBTI_TYPES[k];
+      return '<div class="type-card" style="border-color:' + t.color + '">'
+        + '<div class="type-head" style="background:' + t.color + '">' + k + ' — «' + t.name + '»</div>'
+        + '<div class="type-body"><p>' + t.text + '</p>'
+        + '<p><b>Плюсы:</b> ' + t.plus + '. <b>Минусы:</b> ' + t.minus + '.</p>'
+        + '<p><b>Где раскрыться:</b> ' + t.jobs + '</p>'
+        + '<p class="type-tags">Дуальная пара: ' + DUAL_PAIRS[k] + '</p></div>'
+        + '</div>';
+    }).join('');
+  }
+  // ассистент
+  initAssistant();
+  // звук
+  const sbtn = document.getElementById('soundBtn');
+  function updateSoundBtn(){ sbtn.textContent = Sound.isEnabled() ? '🔊' : '🔇'; }
+  updateSoundBtn();
+  sbtn.addEventListener('click', function(){ Sound.toggle(); updateSoundBtn(); });
+  // PWA
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+});
