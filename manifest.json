@@ -1,22 +1,13 @@
 {
   "name": "Your Identity",
-  "short_name": "Your Identity",
-  "description": "Набор психологических мини-тестов: IQ, EQ, SQ, AQ, тип личности, упрощённая классификация.",
+  "short_name": "YourIdentity",
+  "description": "Тесты IQ, EQ, SQ, AQ, тип личности MBTI, психотипы и упрощённая классификация",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#12142a",
-  "theme_color": "#2b2e4a",
-  "lang": "ru",
+  "background_color": "#1a1a2e",
+  "theme_color": "#6c5ce7",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

@@ -1,163 +1,167 @@
-'use strict';
-/* Упрощённая классификация: альфа, бета, гамма, дельта, омега, сигма.
-   30 вопросов — ровно по 5 на каждый тип. Шкала согласия 1-10.
-   ВАЖНО: деление не является общепризнанным в психологии из-за своей стереотипности. */
-const CLASSIF = {
-  disclaimer: 'Деление людей на альфа, бета, гамма, дельта, омега и сигма не является общепризнанным в психологии из-за своей стереотипности. Это популярная интернет-типажная схема, а не научная классификация.',
-  types: {
-    alpha: { name: 'Альфа', color: '#2f6df6',
-      desc: 'Прирождённый лидер, харизматичный, амбициозный, уверенный в себе, склонный брать на себя ответственность и вести за собой других. Часто ассоциируется с напористым характером и стремлением к доминированию.',
-      tags: ['лидерство', 'харизма', 'амбиции', 'уверенность'] },
-    beta: { name: 'Бета', color: '#00b3a4',
-      desc: 'Более спокойный и приземлённый тип, ценящий личные отношения выше карьерных амбиций. Беты часто выступают как надёжные исполнители, умелые организаторы, которые помогают воплощать идеи альф в жизнь. Они эмпатичны, умеют выстраивать глубокие связи, но реже стремятся к лидерству.',
-      tags: ['надёжность', 'эмпатия', 'организатор', 'верность'] },
-    gamma: { name: 'Гамма', color: '#f39c12',
-      desc: 'В разных трактовках — либо идеальный исполнитель, надёжный и стабильный человек, который отлично справляется с чёткими задачами, либо, наоборот, безынициативный, не стремящийся к лидерству. Мнения о гаммах противоречивы: одни видят в них надёжных хранителей традиций, другие — людей, не стремящихся к развитию.',
-      tags: ['стабильность', 'исполнительность', 'традиции'] },
-    delta: { name: 'Дельта', color: '#2e9e4f',
-      desc: 'Уравновешенный, практичный человек, который ценит внутренний комфорт, гармонию и стабильность. Дельты не стремятся к власти или грандиозным целям, но отличаются трудолюбием, умением налаживать контакты и поддерживать баланс между работой и личной жизнью. В некоторых трактовках их описывают как людей, переживших травмирующий опыт.',
-      tags: ['гармония', 'практичность', 'баланс', 'трудолюбие'] },
-    omega: { name: 'Омега', color: '#e05a2b',
-      desc: 'В популярной культуре часто изображается как человек, избегающий ответственности, слабый, боящийся перемен. Однако в некоторых интерпретациях омега — это интроверт с богатым внутренним миром, который просто не нуждается в одобрении окружающих и занимается тем, что ему действительно интересно.',
-      tags: ['внутренний мир', 'независимость от одобрения', 'чувствительность'] },
-    sigma: { name: 'Сигма', color: '#4b3fd6',
-      desc: 'Самодостаточный, независимый, не стремящийся к социальной иерархии и не играющий по общепринятым правилам. Сигмы часто воспринимаются как загадочные одиночки, которые не привязываются к людям ради статуса, а выбирают общение по интересам. По характеру сигма считается самым сильным типом — но сильным по-своему: он не соперничает за место в иерархии, потому что живёт вне неё.',
-      tags: ['самодостаточность', 'независимость', 'загадочность', 'сила характера'] }
-  },
-  order: ['alpha', 'beta', 'gamma', 'delta', 'omega', 'sigma'],
-  questions: [
-    { type: 'alpha', q: 'Мне легко взять на себя ответственность за группу людей.' },
-    { type: 'alpha', q: 'Я спокойно принимаю решения в неопределённой ситуации и веду за собой других.' },
-    { type: 'alpha', q: 'Мне нравится, когда меня признают лидером.' },
-    { type: 'alpha', q: 'Я умею убеждать и вдохновлять людей на цели.' },
-    { type: 'alpha', q: 'Я амбициозен: мне важно добиваться больших результатов.' },
-    { type: 'beta', q: 'Близкие отношения для меня важнее карьерных амбиций.' },
-    { type: 'beta', q: 'Я надёжный исполнитель: если пообещал — сделаю.' },
-    { type: 'beta', q: 'Мне комфортно помогать сильному лидеру воплощать идеи.' },
-    { type: 'beta', q: 'Я умею выстраивать глубокие и долгие связи с людьми.' },
-    { type: 'beta', q: 'Лидерство я беру неохотно: предпочитаю быть опорой, а не первым.' },
-    { type: 'gamma', q: 'Мне комфортны чёткие задачи с ясным критерием результата.' },
-    { type: 'gamma', q: 'Я стабилен: могу долго делать одну работу качественно.' },
-    { type: 'gamma', q: 'Я — человек традиции: мне важно, чтобы порядок сохранялся.' },
-    { type: 'gamma', q: 'Я редко выдвигаю новые идеи, но отлично довожу чужие до результата.' },
-    { type: 'gamma', q: 'Мне важнее надёжность и порядок, чем рискованное развитие.' },
-    { type: 'delta', q: 'Я ценю внутренний комфорт и гармонию больше, чем статус и власть.' },
-    { type: 'delta', q: 'Мне важен баланс между работой и личной жизнью.' },
-    { type: 'delta', q: 'Я трудолюбив и умею налаживать контакты без агрессии.' },
-    { type: 'delta', q: 'Грандиозные цели меня не привлекают — мне достаточно спокойной жизни.' },
-    { type: 'delta', q: 'Я уравновешен: меня трудно вывести из равновесия.' },
-    { type: 'omega', q: 'Я часто избегаю ответственности и не люблю решений, от которых зависят другие.' },
-    { type: 'omega', q: 'Перемены меня скорее пугают, чем вдохновляют.' },
-    { type: 'omega', q: 'Мне комфортно, когда важные решения принимают за меня.' },
-    { type: 'omega', q: 'Я интроверт с богатым внутренним миром и не нуждаюсь в чужом одобрении.' },
-    { type: 'omega', q: 'Я занимаюсь тем, что мне действительно интересно, даже если это никому не нужно.' },
-    { type: 'sigma', q: 'Я самодостаточен: мне хорошо и без компании.' },
-    { type: 'sigma', q: 'Я не играю по общепринятым правилам — у меня свои.' },
-    { type: 'sigma', q: 'Я выбираю общение по интересам, а не ради статуса и связей.' },
-    { type: 'sigma', q: 'Меня считают загадочным: я не делюсь всем, что думаю.' },
-    { type: 'sigma', q: 'Иерархии и статусы меня не привлекают — я вне «пирамиды».' }
-  ]
+"use strict";
+
+/* Упрощённая классификация: 30 вопросов, по 5 на каждый из 6 типов */
+var CLF = {
+  alpha:  { name: "Альфа",  color: "#0984e3", desc: "Прирождённый лидер: харизматичный, амбициозный, уверенный в себе, склонный брать на себя ответственность и вести за собой других. Часто ассоциируется с напористым характером и стремлением к доминированию." },
+  beta:   { name: "Бета",   color: "#00cec9", desc: "Более спокойный и приземлённый тип, ценящий личные отношения выше карьерных амбиций. Беты — надёжные исполнители и умелые организаторы, помогающие воплощать идеи альф в жизнь. Они эмпатичны, умеют выстраивать глубокие связи, но реже стремятся к лидерству." },
+  gamma:  { name: "Гамма",  color: "#e17055", desc: "В разных трактовках — либо идеальный исполнитель, надёжный и стабильный человек, отлично справляющийся с чёткими задачами, либо, наоборот, безынициативный и не стремящийся к лидерству. Мнения о гаммах противоречивы: одни видят в них надёжных хранителей традиций, другие — людей, не стремящихся к развитию." },
+  delta:  { name: "Дельта", color: "#00b894", desc: "Уравновешенный, практичный человек, который ценит внутренний комфорт, гармонию и стабильность. Дельты не стремятся к власти или грандиозным целям, но отличаются трудолюбием, умением налаживать контакты и поддерживать баланс между работой и личной жизнью. В некоторых трактовках их описывают как людей, переживших травмирующий опыт." },
+  omega:  { name: "Омега",  color: "#fd79a8", desc: "В популярной культуре часто изображается как человек, избегающий ответственности, слабый и боящийся перемен. Однако в некоторых интерпретациях омега — это интроверт с богатым внутренним миром, который просто не нуждается в одобрении окружающих и занимается тем, что ему действительно интересно." },
+  sigma:  { name: "Сигма",  color: "#6c5ce7", desc: "Самодостаточный, независимый, не стремящийся к социальной иерархии и не играющий по общепринятым правилам. Сигмы часто воспринимаются как загадочные одиночки, которые не привязываются к людям ради статуса, а выбирают общение по интересам. По силе характера сигму ставят в один ряд с альфой — но она добивается всего в одиночку и живёт по собственным правилам." }
 };
 
-(function(){
-  registerTest({
-    id: 'classif',
-    title: 'Упрощённая классификация: кто ты?',
-    desc: '30 вопросов — по 5 на каждый тип. Шкала согласия от 1 до 10. В конце узнаешь свой тип, увидишь расклад по всем шести в процентах и цвет своего типа перекрасит сайт.',
-    mode: 'agree',
-    questions: CLASSIF.questions,
-    result: function(answers){
-      const pts = {};
-      let total = 0;
-      CLASSIF.order.forEach(function(k){ pts[k] = 0; });
-      CLASSIF.questions.forEach(function(q, i){
-        const a = answers[i];
-        if(a === null || a === undefined) return;
-        pts[q.type] += a;
-        total += a;
-      });
-      if(total === 0) return '<p class="muted">Тест ещё не пройден.</p>';
-      let winner = CLASSIF.order[0];
-      CLASSIF.order.forEach(function(k){ if(pts[k] > pts[winner]) winner = k; });
-      const T = CLASSIF.types[winner];
-      const rows = CLASSIF.order.slice().sort(function(a, b){ return pts[b] - pts[a]; }).map(function(k){
-        const t = CLASSIF.types[k];
-        const p = Math.round(pts[k] / total * 100);
-        return '<div class="bar-row"><div class="bar-label" style="color:' + t.color + '">' + t.name + '</div>'
-          + '<div class="bar-track"><div class="bar-fill" style="width:' + p + '%; background:' + t.color + '"></div></div>'
-          + '<div class="bar-val">' + p + '%</div></div>';
-      }).join('');
-      return '<h3>Твой тип</h3>'
-        + '<div class="type-badge" style="background:' + T.color + '">' + T.name + '</div>'
-        + '<p style="margin-top:10px">' + T.desc + '</p>'
-        + '<div class="bars">' + rows + '</div>'
-        + '<div class="banner-warn" style="margin-top:14px">⚠️ Помни: ' + CLASSIF.disclaimer + ' Считай результат забавным портретом, а не приговором.</div>';
-    },
-    afterFinish: function(answers){
-      const pts = {};
-      let total = 0;
-      CLASSIF.order.forEach(function(k){ pts[k] = 0; });
-      CLASSIF.questions.forEach(function(q, i){
-        const a = answers[i];
-        if(a === null || a === undefined) return;
-        pts[q.type] += a; total += a;
-      });
-      if(total === 0) return;
-      let winner = CLASSIF.order[0];
-      CLASSIF.order.forEach(function(k){ if(pts[k] > pts[winner]) winner = k; });
-      setAccent(CLASSIF.types[winner].color);
+var CLF_QUESTIONS = [
+  /* Альфа — 5 */
+  { t: "Мне легко вести за собой группу людей", type: "alpha" },
+  { t: "Я спокойно беру на себя ответственность за важные решения", type: "alpha" },
+  { t: "Я амбициозен и хочу добиться многого в жизни", type: "alpha" },
+  { t: "Я уверенно чувствую себя в центре внимания", type: "alpha" },
+  { t: "Мне нравится руководить и организовывать других", type: "alpha" },
+  /* Бета — 5 */
+  { t: "Я ценю надёжные личные отношения выше карьерных амбиций", type: "beta" },
+  { t: "Я хороший исполнитель: могу воплотить чужую идею в жизнь", type: "beta" },
+  { t: "Мне важнее глубокие связи с близкими, чем статус", type: "beta" },
+  { t: "Я эмпатичен и легко чувствую настроение людей", type: "beta" },
+  { t: "Мне комфортнее поддерживать лидера, чем возглавлять самому", type: "beta" },
+  /* Гамма — 5 */
+  { t: "Я лучше всего работаю с чёткими и понятными задачами", type: "gamma" },
+  { t: "Я надёжный и стабильный человек — на меня можно положиться", type: "gamma" },
+  { t: "Мне комфортно следовать проверенным традициям и правилам", type: "gamma" },
+  { t: "Я не стремлюсь к власти и конкуренции", type: "gamma" },
+  { t: "Иногда мне не хватает инициативы, чтобы начать что-то новое", type: "gamma" },
+  /* Дельта — 5 */
+  { t: "Я ценю внутренний комфорт и гармонию", type: "delta" },
+  { t: "Я практичен и не гнусь за грандиозными целями", type: "delta" },
+  { t: "Мне удаётся поддерживать баланс между работой и личной жизнью", type: "delta" },
+  { t: "Я трудолюбив и последователен в делах", type: "delta" },
+  { t: "Мне важно чувствовать стабильность и безопасность", type: "delta" },
+  /* Омега — 5 */
+  { t: "Мне нравится заниматься тем, что интересно мне, а не тем, что статусно", type: "omega" },
+  { t: "Я не нуждаюсь в постоянном одобрении окружающих", type: "omega" },
+  { t: "У меня богатый внутренний мир и много личных увлечений", type: "omega" },
+  { t: "Я стараюсь избегать ответственности и резких перемен", type: "omega" },
+  { t: "Мне спокойнее и уютнее в своём собственном мире", type: "omega" },
+  /* Сигма — 5 */
+  { t: "Я самодостаточен и не завислю от мнения группы", type: "sigma" },
+  { t: "Я не играю по общепринятым правилам, если они мне не подходят", type: "sigma" },
+  { t: "Я выбираю общение по интересам, а не ради статуса", type: "sigma" },
+  { t: "Меня иногда называют загадочным и независимым", type: "sigma" },
+  { t: "Я добиваюсь своих целей в одиночку и в своём темпе", type: "sigma" }
+];
+
+var ClfTest = {
+  idx: 0,
+  answers: [],
+  start: function () {
+    this.idx = 0;
+    this.answers = [];
+    this.renderQuestion();
+  },
+  renderIntro: function () {
+    var box = document.getElementById("classif-box");
+    var saved = Storage.load("classif");
+    var savedHtml = saved ? '<p class="muted">Прошлый результат: <b style="color:' + CLF[saved.type].color + '">' + CLF[saved.type].name + "</b></p>" : "";
+    box.innerHTML = '<div class="result-card"><h3>Кто ты в иерархии?</h3>' +
+      "<p>30 вопросов — по 5 на каждый тип: альфа, бета, гамма, дельта, омега и сигма. Шкала согласия от 1 до 10. В конце — результат, проценты по всем типам и пирамида.</p>" +
+      savedHtml + '<button class="primary-btn" type="button" id="clf-start">Начать тест</button></div>' +
+      this.pyramidHTML();
+    document.getElementById("clf-start").addEventListener("click", function () { ClfTest.start(); });
+  },
+  pyramidHTML: function (result) {
+    var s = '<div class="pyramid-box"><svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" style="width:100%">';
+    var rows = [
+      { k: "alpha", x: 175, w: 110, y: 10 },
+      { k: "beta",  x: 155, w: 150, y: 58 },
+      { k: "delta", x: 135, w: 190, y: 106 },
+      { k: "gamma", x: 115, w: 230, y: 154 },
+      { k: "omega", x: 95,  w: 270, y: 202 }
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var c = CLF[r.k];
+      var marked = result && result.type === r.k;
+      s += '<polygon points="' + r.x + ',' + r.y + ' ' + (r.x + r.w) + ',' + r.y + ' ' + (r.x + r.w + 20) + ',' + (r.y + 44) + ' ' + (r.x - 20) + ',' + (r.y + 44) + '" ' +
+        'fill="' + c.color + '" ' + (marked ? 'stroke="#fff" stroke-width="4" ' : '') +
+        'opacity="0.95"></polygon>' +
+        '<text x="' + (r.x + r.w / 2) + '" y="' + (r.y + 29) + '" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">' + c.name.toUpperCase() + "</text>";
     }
-  });
-})();
+    /* сигма — вне иерархии, справа, пунктирная связь с альфой */
+    var sig = CLF.sigma;
+    s += '<line x1="285" y1="32" x2="352" y2="88" stroke="' + sig.color + '" stroke-width="2" stroke-dasharray="6,5"></line>';
+    s += '<rect x="352" y="88" width="96" height="40" rx="10" fill="' + sig.color + '" ' +
+      (result && result.type === "sigma" ? 'stroke="#fff" stroke-width="4" ' : '') + '></rect>';
+    s += '<text x="400" y="114" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">СИГМА</text>';
+    s += '<text x="400" y="142" text-anchor="middle" fill="#a9a9c3" font-size="10">вне иерархии:</text>';
+    s += '<text x="400" y="154" text-anchor="middle" fill="#a9a9c3" font-size="10">сила альфы +</text>';
+    s += '<text x="400" y="166" text-anchor="middle" fill="#a9a9c3" font-size="10">путь одиночки</text>';
+    s += "</svg></div>";
+    return s;
+  },
+  renderQuestion: function () {
+    var box = document.getElementById("classif-box");
+    var q = CLF_QUESTIONS[this.idx];
+    var scale = "";
+    for (var i = 1; i <= 10; i++) {
+      scale += '<button class="scale-btn" type="button" data-v="' + i + '">' + i + "</button>";
+    }
+    box.innerHTML =
+      '<div class="progress-wrap"><div class="progress-bar" style="width:' +
+      (this.idx / CLF_QUESTIONS.length * 100) + '%"></div></div>' +
+      '<div class="question-block"><div class="q-number">Вопрос ' + (this.idx + 1) + " из " + CLF_QUESTIONS.length +
+      '</div><div class="q-text">' + q.t + "</div>" +
+      '<div class="scale-row">' + scale + "</div>" +
+      '<p class="muted" style="margin-top:8px">1 — совершенно не про меня · 10 — абсолютно про меня</p></div>';
+    var self = this;
+    var btns = box.querySelectorAll(".scale-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function (ev) {
+        self.answer(parseInt(ev.currentTarget.getAttribute("data-v"), 10));
+      });
+    }
+  },
+  answer: function (v) {
+    this.answers.push(v);
+    Sounds.click();
+    this.idx++;
+    if (this.idx >= CLF_QUESTIONS.length) this.finish();
+    else this.renderQuestion();
+  },
+  finish: function () {
+    Sounds.finish();
+    var sums = { alpha: 0, beta: 0, gamma: 0, delta: 0, omega: 0, sigma: 0 };
+    for (var i = 0; i < CLF_QUESTIONS.length; i++) {
+      sums[CLF_QUESTIONS[i].type] += this.answers[i];
+    }
+    var percents = {};
+    var best = "alpha";
+    var bestVal = -1;
+    for (var k in sums) {
+      percents[k] = Math.round(sums[k] / 50 * 100);
+      if (sums[k] > bestVal) { bestVal = sums[k]; best = k; }
+    }
+    Storage.save("classif", { type: best, percents: percents, date: Date.now() });
+    var c = CLF[best];
+    var bars = "";
+    var order = ["alpha", "beta", "delta", "gamma", "omega", "sigma"];
+    for (var j = 0; j < order.length; j++) {
+      var key = order[j];
+      bars += '<div class="bar-row"><div class="bar-label"><span style="color:' + CLF[key].color + ';font-weight:700">' + CLF[key].name + "</span><span>" + percents[key] + "%</span></div>" +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + percents[key] + '%;background:' + CLF[key].color + '"></div></div></div>';
+    }
+    var sigmaNote = best === "sigma" ? '<p style="margin-top:10px">🥷 Сигма — самый сильный по характеру тип: как альфа, только самодостаточный одиночок вне иерархии.</p>' : "";
+    document.getElementById("classif-box").innerHTML =
+      '<div class="result-card" style="border-color:' + c.color + '">' +
+      '<h3 style="color:' + c.color + '">Твой тип: ' + c.name + "</h3>" +
+      "<p style=\"text-align:left\">" + c.desc + "</p>" + sigmaNote +
+      '<div class="bars">' + bars + "</div>" +
+      '<p class="soft-note">Помни: такое деление — стереотипная модель из популярной культуры, не общепризнанная в психологии. В реальности люди сочетают черты разных типов.</p>' +
+      "</div>" + this.pyramidHTML({ type: best });
+    Home.renderResults();
+    document.body.style.background =
+      "radial-gradient(circle at 15% 20%, " + c.color + "55 0%, transparent 40%)," +
+      "linear-gradient(160deg, #1a1a2e, #16213e)";
+    restartButton("classif-box", function () { ClfTest.start(); });
+  }
+};
 
-/* Пирамида: альфа наверху, ниже бета, дельта, гамма, омега; сигма — отдельно справа, вне иерархии,
-   пунктирной линией связана с альфой (сила характера), но не соперничает за место в иерархии. */
-function buildPyramid(){
-  const layers = [
-    { name: 'АЛЬФА',  color: '#2f6df6' },
-    { name: 'БЕТА',   color: '#00b3a4' },
-    { name: 'ДЕЛЬТА', color: '#2e9e4f' },
-    { name: 'ГАММА',  color: '#f39c12' },
-    { name: 'ОМЕГА',  color: '#e05a2b' }
-  ];
-  const cx = 270, layerH = 48, y0 = 14, gap = 4;
-  let svg = '<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Пирамида иерархии типов">';
-  layers.forEach(function(L, i){
-    const t = 170 + i * 68;
-    const b = (i < layers.length - 1) ? (170 + (i + 1) * 68) : (170 + 4 * 68 + 30);
-    const y = y0 + i * (layerH + gap);
-    const x1 = cx - t / 2, x2 = cx + t / 2;
-    const x3 = cx + b / 2, x4 = cx - b / 2;
-    svg += '<polygon points="' + x1 + ',' + y + ' ' + x2 + ',' + y + ' ' + x3 + ',' + (y + layerH) + ' ' + x4 + ',' + (y + layerH) + '" fill="' + L.color + '"/>';
-    svg += '<text x="' + cx + '" y="' + (y + layerH / 2 + 5) + '" text-anchor="middle" fill="#fff" font-weight="bold" font-size="17">' + L.name + '</text>';
-  });
-  // Сигма — отдельно, вне иерархии
-  svg += '<line x1="' + (cx + 85) + '" y1="38" x2="505" y2="96" stroke="#4b3fd6" stroke-width="2" stroke-dasharray="6,5"/>';
-  svg += '<rect x="505" y="62" width="115" height="66" rx="10" fill="#4b3fd6"/>';
-  svg += '<text x="562" y="90" text-anchor="middle" fill="#fff" font-weight="bold" font-size="17">СИГМА</text>';
-  svg += '<text x="562" y="112" text-anchor="middle" fill="#dcd8ff" font-size="11">вне иерархии</text>';
-  svg += '</svg>';
-  return '<div class="pyramid-wrap">' + svg
-    + '<p class="pyramid-note">Сигма — <b>самый сильный по характеру тип</b>, но сильный по-своему: он не соперничает за место в иерархии, потому что живёт вне пирамиды. Пунктирная линия — сила характера, роднящая его с альфой.</p></div>';
-}
-
-/* Карточки описаний типов */
-function buildTypeCards(){
-  let html = '';
-  CLASSIF.order.forEach(function(key){
-    const t = CLASSIF.types[key];
-    html += '<div class="type-card" style="border-color:' + t.color + '">'
-      + '<div class="type-head" style="background:' + t.color + '">' + t.name + '</div>'
-      + '<div class="type-body"><p><b>Характеристики:</b> ' + t.desc + '</p>'
-      + '<p class="type-tags">' + t.tags.join(' · ') + '</p></div>'
-      + '</div>';
-  });
-  return html;
-}
-
-function renderClassificationExtras(){
-  const tw = document.getElementById('classif-types');
-  if(tw) tw.innerHTML = buildTypeCards();
-  const pw = document.getElementById('classif-pyramid');
-  if(pw) pw.innerHTML = buildPyramid();
-}
+document.addEventListener("DOMContentLoaded", function () { ClfTest.renderIntro(); });

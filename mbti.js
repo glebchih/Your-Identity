@@ -1,140 +1,196 @@
-'use strict';
-/* Тест на тип личности: 48 вопросов по 4 осям (по 12), шкала 1-10 между двумя утверждениями.
-   1 = левое утверждение (pole A), 10 = правое (pole B). Живое предсказание после каждого ответа. */
-(function(){
-  const Q = [
-    // E / I
-    { axis: ['E', 'I'], a: 'Общение с людьми придаёт мне энергии', b: 'После шумного дня мне нужно побыть одному, чтобы восстановиться' },
-    { axis: ['E', 'I'], a: 'На вечеринке я легко знакомлюсь с новыми людьми', b: 'На вечеринке я держусь ближе к знакомым' },
-    { axis: ['E', 'I'], a: 'Я говорю, чтобы подумать', b: 'Я думаю, прежде чем сказать' },
-    { axis: ['E', 'I'], a: 'Мне комфортнее работать в команде', b: 'Мне комфортнее работать в одиночку' },
-    { axis: ['E', 'I'], a: 'У меня много знакомых и приятелей', b: 'Мой круг общения небольшой, но глубокий' },
-    { axis: ['E', 'I'], a: 'В перерыве я иду к людям поболтать', b: 'В перерыве я предпочитаю побыть в тишине' },
-    { axis: ['E', 'I'], a: 'В разговоре я чаще говорю', b: 'В разговоре я чаще слушаю' },
-    { axis: ['E', 'I'], a: 'Незнакомые люди для меня — интерес', b: 'Незнакомые люди для меня — лёгкий стресс' },
-    { axis: ['E', 'I'], a: 'Я нормально отношусь к вниманию на мне', b: 'Я не люблю быть в центре внимания' },
-    { axis: ['E', 'I'], a: 'Выходные в одиночестве — это скука', b: 'Выходные в одиночестве — это отдых' },
-    { axis: ['E', 'I'], a: 'Я звоню, чтобы обдумать вслух', b: 'Я сначала обдумаю, потом позвоню' },
-    { axis: ['E', 'I'], a: 'Мне проще позвонить, чем написать', b: 'Мне проще написать, чем позвонить' },
-    // S / N
-    { axis: ['S', 'N'], a: 'Я доверяю фактам и личному опыту', b: 'Я доверяю догадкам и вдохновению' },
-    { axis: ['S', 'N'], a: 'Я замечаю детали', b: 'Я замечаю общую картину' },
-    { axis: ['S', 'N'], a: 'Мне интересны практичные, применимые темы', b: 'Мне интересны абстрактные и теоретические темы' },
-    { axis: ['S', 'N'], a: 'Я описываю вещи буквально', b: 'Я описываю вещи метафорами' },
-    { axis: ['S', 'N'], a: 'Я помню события в деталях', b: 'Я помню суть, а детали теряются' },
-    { axis: ['S', 'N'], a: 'Я предпочитаю проверенные способы', b: 'Я люблю пробовать новое' },
-    { axis: ['S', 'N'], a: 'Я живу настоящим', b: 'Я живу будущим' },
-    { axis: ['S', 'N'], a: 'Инструкцию я читаю от начала до конца', b: 'Инструкцию я просматриваю по диагонали' },
-    { axis: ['S', 'N'], a: 'Мечты несерьёзны, пока нет плана', b: 'Мечты для меня важнее планов' },
-    { axis: ['S', 'N'], a: 'В разговоре я говорю «как именно»', b: 'В разговоре я говорю «почему и зачем»' },
-    { axis: ['S', 'N'], a: 'Я замечаю, что изменилось вокруг', b: 'Я замечаю скрытый смысл происходящего' },
-    { axis: ['S', 'N'], a: 'Мне важна конкретика', b: 'Мне важна идея' },
-    // T / F
-    { axis: ['T', 'F'], a: 'В споре мне важна логика', b: 'В споре мне важны чувства людей' },
-    { axis: ['T', 'F'], a: 'Я говорю неприятную правду прямо', b: 'Я смягчаю неприятную правду' },
-    { axis: ['T', 'F'], a: 'Я решаю задачи головой', b: 'Я решаю задачи сердцем' },
-    { axis: ['T', 'F'], a: 'Справедливость для меня важнее гармонии', b: 'Гармония для меня важнее справедливости' },
-    { axis: ['T', 'F'], a: 'Критика — нормальный рабочий инструмент', b: 'Критика может ранить, я подаю её бережно' },
-    { axis: ['T', 'F'], a: 'Я легко отделяю человека от его проблем', b: 'Личное для меня всегда личное' },
-    { axis: ['T', 'F'], a: 'Мне интереснее анализировать системы', b: 'Мне интереснее разбираться в людях' },
-    { axis: ['T', 'F'], a: 'Я горжусь непредвзятостью', b: 'Я горжусь умением поддержать' },
-    { axis: ['T', 'F'], a: 'При выборе я спрашиваю: «что эффективнее?»', b: 'При выборе я спрашиваю: «что гуманнее?»' },
-    { axis: ['T', 'F'], a: 'Эмоции в деловом разговоре мне мешают', b: 'Без эмоций деловой разговор мёртв' },
-    { axis: ['T', 'F'], a: 'Я откажусь из-за логики, даже если человеку неприятно', b: 'Я пойду навстречу человеку, даже если это нелогично' },
-    { axis: ['T', 'F'], a: 'Объективность для меня — высшая ценность', b: 'Тактичность для меня — высшая ценность' },
-    // J / P
-    { axis: ['J', 'P'], a: 'Я планирую заранее и не люблю сюрпризы', b: 'Я импровизирую по ходу' },
-    { axis: ['J', 'P'], a: 'Списки дел — мой стиль жизни', b: 'Списки меня душат' },
-    { axis: ['J', 'P'], a: 'Лучше закончить и сдать', b: 'Лучше переделать ещё раз' },
-    { axis: ['J', 'P'], a: 'Решённый вопрос — закрытый вопрос', b: 'Решение можно пересмотреть в любой момент' },
-    { axis: ['J', 'P'], a: 'Порядок на столе = порядок в голове', b: 'Творческий беспорядок мне роднее' },
-    { axis: ['J', 'P'], a: 'Дедлайн — это граница', b: 'Дедлайн — это ориентир' },
-    { axis: ['J', 'P'], a: 'Я готовлю путешествие по дням', b: 'Приеду — разберусь на месте' },
-    { axis: ['J', 'P'], a: 'Правила стоит соблюдать', b: 'Правила иногда стоит нарушать' },
-    { axis: ['J', 'P'], a: 'Я закрываю вопросы до отдыха', b: 'Я отдыхаю, а вопросы подождут' },
-    { axis: ['J', 'P'], a: 'Мне важно быстро решить и двигаться дальше', b: 'Мне важно оставить варианты открытыми' },
-    { axis: ['J', 'P'], a: 'Внезапные изменения планов меня напрягают', b: 'Внезапные планы — это приключение' },
-    { axis: ['J', 'P'], a: 'Я пунктуален', b: 'Я прихожу, когда получается' }
-  ];
+"use strict";
 
-  function compute(answers){
-    // weights: pole A = 10 - value, pole B = value - 1 (нейтрально около 5,5)
-    const w = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-    let done = 0;
-    Q.forEach(function(q, i){
-      const a = answers[i];
-      if(a === null || a === undefined) return;
-      done++;
-      w[q.axis[0]] += (10 - a);
-      w[q.axis[1]] += (a - 1);
-    });
-    return { w: w, done: done };
-  }
+/* Тест на тип личности: 48 вопросов, 12 на каждую ось, шкала 1–10 */
+var MBTI_QUESTIONS = [
+  { t: "Мне легко подойти и заговорить с незнакомым человеком", axis: "EI", pole: "E" },
+  { t: "После шумной компании я чувствую опустошённость и хочу побыть один", axis: "EI", pole: "I" },
+  { t: "В компании друзей я чаще заводила, чем слушатель", axis: "EI", pole: "E" },
+  { t: "Мне комфортно проводить выходные в одиночестве", axis: "EI", pole: "I" },
+  { t: "Я легко заговариваю с людьми в очереди или транспорте", axis: "EI", pole: "E" },
+  { t: "Много общения утомляет меня сильнее, чем физическая работа", axis: "EI", pole: "I" },
+  { t: "На празднике я знаю почти всех и приветствую каждого", axis: "EI", pole: "E" },
+  { t: "Я предпочитаю переписку живому разговору", axis: "EI", pole: "I" },
+  { t: "Я получаю энергию, когда нахожусь среди людей", axis: "EI", pole: "E" },
+  { t: "Мне нужно много времени наедине с собой, чтобы восстановиться", axis: "EI", pole: "I" },
+  { t: "Я часто выступаю инициатором знакомства", axis: "EI", pole: "E" },
+  { t: "В незнакомой компании я держусь в стороне", axis: "EI", pole: "I" },
 
-  function typeOf(w){
-    return (w.E >= w.I ? 'E' : 'I') + (w.S >= w.N ? 'S' : 'N') +
-           (w.T >= w.F ? 'T' : 'F') + (w.J >= w.P ? 'J' : 'P');
-  }
+  { t: "Я больше доверяю фактам, чем интуиции", axis: "SN", pole: "S" },
+  { t: "Я часто ловлю себя на мечтах о будущем", axis: "SN", pole: "N" },
+  { t: "Я замечаю мелкие детали вокруг себя", axis: "SN", pole: "S" },
+  { t: "Мне интересны теории, символы и скрытые смыслы", axis: "SN", pole: "N" },
+  { t: "Я предпочитаю конкретные пошаговые инструкции", axis: "SN", pole: "S" },
+  { t: "Я люблю придумывать новые способы делать привычные вещи", axis: "SN", pole: "N" },
+  { t: "Я живу настоящим, а не абстрактными идеями", axis: "SN", pole: "S" },
+  { t: "Я вижу связи между вещами, которые кажутся несвязанными", axis: "SN", pole: "N" },
+  { t: "Практичность для меня важнее оригинальности", axis: "SN", pole: "S" },
+  { t: "Мои идеи часто опережают их реализацию", axis: "SN", pole: "N" },
+  { t: "Я хорошо запоминаю детали событий", axis: "SN", pole: "S" },
+  { t: "Мне скучно обсуждать известное — я ищу новое", axis: "SN", pole: "N" },
 
-  function axisPct(w, x, y){
-    const s = w[x] + w[y];
-    if(s === 0) return 50;
-    return Math.round(w[x] / s * 100);
-  }
+  { t: "В споре я опираюсь на логику, а не на чувства", axis: "TF", pole: "T" },
+  { t: "Мне важно, чтобы окружающим было хорошо", axis: "TF", pole: "F" },
+  { t: "Я могу легко критиковать работу, если она того требует", axis: "TF", pole: "T" },
+  { t: "Я сопереживаю героям фильмов и книг", axis: "TF", pole: "F" },
+  { t: "Справедливость для меня важнее гармонии в отношениях", axis: "TF", pole: "T" },
+  { t: "Я стараюсь не ранить людей даже жёсткой правдой", axis: "TF", pole: "F" },
+  { t: "Я быстро принимаю решения головой, а не сердцем", axis: "TF", pole: "T" },
+  { t: "Настроение окружающих сильно влияет на меня", axis: "TF", pole: "F" },
+  { t: "Эмоции не должны влиять на важные решения", axis: "TF", pole: "T" },
+  { t: "Я часто утешаю людей, даже когда не знаю, что сказать", axis: "TF", pole: "F" },
+  { t: "Мне проще дать деловой совет, чем сочувствие", axis: "TF", pole: "T" },
+  { t: "Я замечаю, когда кому-то грустно, раньше других", axis: "TF", pole: "F" },
 
-  registerTest({
-    id: 'mbti',
-    title: 'Тест на тип личности',
-    desc: '48 вопросов по четырём осям: E/I (энергия), S/N (восприятие), T/F (решения), J/P (образ жизни). Между каждым вопросом — два утверждения: 1 = левое, 10 = правое. Пока ты отвечаешь, тест вживую подсказывает, на кого ты похож.',
-    mode: 'two-pole',
-    live: true,
-    questions: Q,
-    predict: function(answers){
-      const c = compute(answers);
-      if(c.done === 0) return '🔮 Пока похоже на… ответь на первый вопрос!';
-      const t = typeOf(c.w);
-      const info = MBTI_TYPES[t] || { name: '?' };
-      return '🔮 Пока похоже на <b>' + t + ' — «' + info.name + '»</b> (отвечено ' + c.done + ' из 48)';
-    },
-    result: function(answers){
-      const c = compute(answers);
-      if(c.done < Q.length){
-        return '<p class="muted">Тест ещё не пройден до конца.</p>';
-      }
-      const t = typeOf(c.w);
-      const info = MBTI_TYPES[t];
-      const dual = DUAL_PAIRS[t];
-      const dualInfo = MBTI_TYPES[dual];
-      const rows = [
-        ['E / I — энергия', 'E', 'I'],
-        ['S / N — восприятие', 'S', 'N'],
-        ['T / F — решения', 'T', 'F'],
-        ['J / P — образ жизни', 'J', 'P']
-      ].map(function(r){
-        const p = axisPct(c.w, r[1], r[2]);
-        return '<div class="bar-row"><div class="bar-label">' + r[0] + '</div>'
-          + '<div class="bar-track"><div class="bar-fill" style="width:' + p + '%; background:' + info.color + '"></div></div>'
-          + '<div class="bar-val">' + p + '%</div></div>';
-      }).join('');
-      const html =
-        '<h3>Твой тип</h3>'
-        + '<div class="type-badge" style="background:' + info.color + '">' + t + '</div>'
-        + '<p style="margin-top:8px"><b>«' + info.name + '»</b></p>'
-        + '<p>' + info.text + '</p>'
-        + '<p><b>Сильные стороны:</b> ' + info.plus + '</p>'
-        + '<p><b>Точки роста:</b> ' + info.minus + '</p>'
-        + '<p><b>Где раскрыться:</b> ' + info.jobs + '</p>'
-        + '<div class="bars">' + rows + '</div>'
-        + '<p style="margin-top:14px"><b>🔮 Дуальная пара:</b> ' + dual + ' — «' + dualInfo.name + '».</p>'
-        + '<p class="muted">' + dualInfo.text + ' Пара ' + t + ' + ' + dual + ' взаимодополняет друг друга: сильные стороны одного закрывают слабости второго.</p>'
-        + '<p class="muted">Полное описание всех 16 типов — во вкладке «Описания типов».</p>';
-      return html;
-    },
-    afterFinish: function(answers){
-      const c = compute(answers);
-      if(c.done === Q.length && MBTI_TYPES[typeOf(c.w)]){
-        setAccent(MBTI_TYPES[typeOf(c.w)].color);
-      }
+  { t: "Я планирую дела заранее и следую плану", axis: "JP", pole: "J" },
+  { t: "Мне нравится держать варианты открытыми до последнего", axis: "JP", pole: "P" },
+  { t: "Я не откладываю дела на потом", axis: "JP", pole: "J" },
+  { t: "Я легко адаптируюсь, когда планы меняются", axis: "JP", pole: "P" },
+  { t: "Порядок на столе и в списке дел важен для меня", axis: "JP", pole: "J" },
+  { t: "Я делаю всё в последний момент, но успеваю", axis: "JP", pole: "P" },
+  { t: "Списки и расписания помогают мне жить", axis: "JP", pole: "J" },
+  { t: "Спонтанные приключения радуют меня больше, чем распланированные", axis: "JP", pole: "P" },
+  { t: "Я довожу дела до конца, прежде чем начать новое", axis: "JP", pole: "J" },
+  { t: "Мне трудно принять решение, когда хочется сохранить гибкость", axis: "JP", pole: "P" },
+  { t: "Я предпочитаю, чтобы всё было решено заранее", axis: "JP", pole: "J" },
+  { t: "Незакрытые дела напрягают меня меньше, чем скука рутины", axis: "JP", pole: "P" }
+];
+
+var MbtiTest = {
+  idx: 0,
+  answers: [],
+  start: function () {
+    this.idx = 0;
+    this.answers = [];
+    this.renderQuestion();
+  },
+  renderIntro: function () {
+    var box = document.getElementById("mbti-box");
+    var saved = Storage.load("mbti");
+    var savedHtml = saved ? '<p class="muted">Прошлый результат: <b>' + saved.type + "</b> — «" + MBTI_TYPES[saved.type].nick + "»</p>" : "";
+    box.innerHTML = '<div class="result-card"><h3>48 вопросов — 4 оси</h3>' +
+      "<p>Экстраверсия/Интроверсия, Сенсорика/Интуиция, Логика/Чувства, Суждение/Восприятие. Отвечай честно, предсказание будет уточняться с каждым ответом.</p>" +
+      savedHtml + '<button class="primary-btn" type="button" id="mbti-start">Начать тест</button></div>';
+    document.getElementById("mbti-start").addEventListener("click", function () { MbtiTest.start(); });
+  },
+  calc: function () {
+    var axisScores = { EI: 0, SN: 0, TF: 0, JP: 0 }; // >0 → первая буква оси
+    for (var i = 0; i < this.answers.length; i++) {
+      var q = MBTI_QUESTIONS[i];
+      var v = this.answers[i] - 5.5;
+      /* утверждение измеряет свой полюс: согласие тянет к нему,
+         несогласие — к противоположной букве оси */
+      axisScores[q.axis] += (q.pole === q.axis[0]) ? v : 0;
     }
-  });
-})();
+    var type = "";
+    var percents = {};
+    type += axisScores.EI >= 0 ? "E" : "I";
+    type += axisScores.SN >= 0 ? "S" : "N";
+    type += axisScores.TF >= 0 ? "T" : "F";
+    type += axisScores.JP >= 0 ? "J" : "P";
+    percents.E = Math.max(0, Math.min(100, Math.round(50 + axisScores.EI / (6 * 4.5) * 50)));
+    percents.I = 100 - percents.E;
+    percents.S = Math.max(0, Math.min(100, Math.round(50 + axisScores.SN / (6 * 4.5) * 50)));
+    percents.N = 100 - percents.S;
+    percents.T = Math.max(0, Math.min(100, Math.round(50 + axisScores.TF / (6 * 4.5) * 50)));
+    percents.F = 100 - percents.T;
+    percents.J = Math.max(0, Math.min(100, Math.round(50 + axisScores.JP / (6 * 4.5) * 50)));
+    percents.P = 100 - percents.J;
+    return { type: type, percents: percents };
+  },
+  renderQuestion: function () {
+    var box = document.getElementById("mbti-box");
+    var q = MBTI_QUESTIONS[this.idx];
+    var scale = "";
+    for (var i = 1; i <= 10; i++) {
+      scale += '<button class="scale-btn" type="button" data-v="' + i + '">' + i + "</button>";
+    }
+    var predict = "";
+    if (this.answers.length >= 8) {
+      var cur = this.calc();
+      var t = MBTI_TYPES[cur.type];
+      predict = '<p class="muted">🔮 Пока похоже на: <b style="color:' + t.color + '">' + cur.type + " — «" + t.nick + "»</b> (предсказание уточняется с каждым ответом)</p>";
+    }
+    box.innerHTML =
+      '<div class="progress-wrap"><div class="progress-bar" style="width:' +
+      (this.idx / MBTI_QUESTIONS.length * 100) + '%"></div></div>' +
+      '<div class="question-block"><div class="q-number">Вопрос ' + (this.idx + 1) + " из " + MBTI_QUESTIONS.length +
+      '</div><div class="q-text">' + q.t + "</div>" +
+      '<div class="scale-row">' + scale + "</div>" +
+      '<p class="muted" style="margin-top:8px">1 — совершенно не про меня · 10 — абсолютно про меня</p>' + predict + "</div>";
+    var self = this;
+    var btns = box.querySelectorAll(".scale-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function (ev) {
+        self.answer(parseInt(ev.currentTarget.getAttribute("data-v"), 10));
+      });
+    }
+  },
+  answer: function (v) {
+    this.answers.push(v);
+    Sounds.click();
+    this.idx++;
+    if (this.idx >= MBTI_QUESTIONS.length) this.finish();
+    else this.renderQuestion();
+  },
+  finish: function () {
+    Sounds.finish();
+    var r = this.calc();
+    var t = MBTI_TYPES[r.type];
+    var dual = DUALS[r.type];
+    var dt = MBTI_TYPES[dual];
+    Storage.save("mbti", { type: r.type, date: Date.now() });
+    var axes = [
+      ["Экстраверсия (E) — Интроверсия (I)", r.percents.E, r.percents.I, "#6c5ce7"],
+      ["Сенсорика (S) — Интуиция (N)", r.percents.S, r.percents.N, "#00cec9"],
+      ["Логика (T) — Чувства (F)", r.percents.T, r.percents.F, "#fd79a8"],
+      ["Суждение (J) — Восприятие (P)", r.percents.J, r.percents.P, "#fdcb6e"]
+    ];
+    var bars = "";
+    for (var i = 0; i < axes.length; i++) {
+      bars += '<div class="bar-row"><div class="bar-label"><span>' + axes[i][0] + "</span><span>" + axes[i][1] + "% / " + axes[i][2] + "%</span></div>" +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + axes[i][1] + '%;background:' + axes[i][3] + '"></div></div></div>';
+    }
+    document.getElementById("mbti-box").innerHTML =
+      '<div class="result-card" style="border-color:' + t.color + '">' +
+      '<h3 style="color:' + t.color + '">' + r.type + " — «" + t.nick + "»</h3>" +
+      "<p>" + t.desc + "</p>" +
+      '<div class="bars" style="margin-top:14px">' + bars + "</div>" +
+      '<p style="margin-top:14px"><b>💪 Сильные стороны:</b> ' + t.strengths.join(", ") + "</p>" +
+      '<p><b>⚠️ Слабые стороны:</b> ' + t.weaknesses.join(", ") + "</p>" +
+      '<p style="margin-top:12px">💞 <b>Дуальная пара:</b> ' + dual + " — «" + dt.nick + "». Дуалы дополняют друг друга: сильные стороны одного — зона роста другого. Подробнее — во вкладке «Психотипы».</p>" +
+      '<p class="soft-note">MBTI — популярная модель, но не строгая наука: типы описывают склонности, а не жёсткие рамки.</p>' +
+      "</div>";
+    Home.renderResults();
+    document.body.style.background =
+      "radial-gradient(circle at 15% 20%, " + t.color + "55 0%, transparent 40%)," +
+      "linear-gradient(160deg, #1a1a2e, #16213e)";
+    restartButton("mbti-box", function () { MbtiTest.start(); });
+  }
+};
+
+/* Вкладка «Психотипы» */
+var TypesPage = {
+  render: function () {
+    var grid = document.getElementById("types-grid");
+    if (grid.getAttribute("data-done")) return;
+    var keys = ["INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP",
+                "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP"];
+    var html = "";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var t = MBTI_TYPES[k];
+      html += '<div class="type-card" style="border-left-color:' + t.color + '">' +
+        "<h3 style=\"color:" + t.color + '">' + k + " — «" + t.nick + "»</h3>" +
+        '<div class="type-nick">' + t.desc + "</div>" +
+        "<p><b>💪 Сильные стороны:</b> " + t.strengths.join(", ") + "</p>" +
+        "<p><b>⚠️ Слабые стороны:</b> " + t.weaknesses.join(", ") + "</p>" +
+        "<p class=\"muted\">💞 Дуальная пара: " + DUALS[k] + " — «" + MBTI_TYPES[DUALS[k]].nick + "»</p>" +
+        "</div>";
+    }
+    html += '<p class="soft-note">MBTI — популярная типология, а не строгая наука: реальные люди сочетают черты разных типов.</p>';
+    grid.innerHTML = html;
+    grid.setAttribute("data-done", "1");
+  }
+};
+
+document.addEventListener("DOMContentLoaded", function () { MbtiTest.renderIntro(); });
